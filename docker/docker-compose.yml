@@ -54,6 +54,16 @@ services:
 
     restart: unless-stopped
 
+  gym.frontend:
+    build:
+      context: ./../frontend
+      dockerfile: Dockerfile
+    container_name: gym-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - gym.api
+
   gym.postgres:
     image: postgres:18.6
 
