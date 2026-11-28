@@ -9,7 +9,7 @@
     <Project Path="GYM.IntegrationTests/GYM.IntegrationTests.csproj" Id="356515d0-3b9e-4db7-a6ab-b246584cc2e5" />
     <Project Path="GYM.UnitTests/GYM.UnitTests.csproj" />
   </Folder>
-  <Project Path="docker-compose.dcproj">
+  <Project Path="../docker/docker-compose.dcproj" Id="81dded9d-158b-e303-5f62-77a2896d2a5a">
     <Build />
   </Project>
 </Solution>

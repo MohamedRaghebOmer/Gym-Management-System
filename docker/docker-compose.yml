@@ -1,13 +1,12 @@
 name: gym-management-system
 
 services:
-
   gym.api:
     image: ${DOCKER_REGISTRY-}gymapi
 
     build:
-      context: GYM.API
-      dockerfile: Dockerfile
+      context: ./../backend
+      dockerfile: GYM.API/Dockerfile
 
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
@@ -55,7 +54,6 @@ services:
 
     restart: unless-stopped
 
-
   gym.postgres:
     image: postgres:18.6
 
@@ -72,17 +70,13 @@ services:
 
     healthcheck:
       test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""
-        ]
+        ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
 
     restart: unless-stopped
-
 
   gym.redis:
     image: redis:8.10.1
@@ -91,7 +85,7 @@ services:
       [
         "redis-server",
         "--requirepass",
-        "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
+        "${REDIS_PASSWORD:?REDIS_PASSWORD is required}",
       ]
 
     environment:
@@ -104,18 +98,13 @@ services:
       - redis_data:/data
 
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "redis-cli ping | grep PONG"
-        ]
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
 
     restart: unless-stopped
-
 
 volumes:
   postgres_data:

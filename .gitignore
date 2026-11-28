@@ -5,6 +5,8 @@
 
 # Custome files
 prompt.md
+origin)
+docker-compose.dcproj.user
 
 # dotenv files
 .env
