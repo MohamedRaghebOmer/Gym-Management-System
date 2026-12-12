@@ -15,9 +15,9 @@ public sealed class PersonService
     : ServiceBase<Person, PersonResponseDto, CreatePersonDto, UpdatePersonDto>,
         IPersonService
 {
+    private readonly ILogger<PersonService> _logger;
     private readonly IPersonRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<PersonService> _logger;
 
     public PersonService(
         IPersonRepository repo,
@@ -78,7 +78,8 @@ public sealed class PersonService
                 dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth.Value);
                 if (dateOfBirthResult.IsFailure)
                 {
-                    _logger.LogWarning("Failed to create Person: Invalid Date of Birth {dto.DateOfBirth}", dto.DateOfBirth);
+                    _logger.LogWarning("Failed to create Person: Invalid Date of Birth {dto.DateOfBirth}",
+                        dto.DateOfBirth);
                     if (dateOfBirthResult.Error is ValidationErrors ve)
                         errors.AddRange(ve.Errors);
                     else
@@ -123,7 +124,6 @@ public sealed class PersonService
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success(personResult.Value.Id.Value);
-
         }
         catch (Exception e)
         {
@@ -198,7 +198,8 @@ public sealed class PersonService
 
             if (errors.Count > 0)
             {
-                _logger.LogWarning("Failed to update Person: Invalid Person data {errors}", string.Join(", ", errors.Select(e => e.Message)));
+                _logger.LogWarning("Failed to update Person: Invalid Person data {errors}",
+                    string.Join(", ", errors.Select(e => e.Message)));
                 return Result.Failure<int>(new ValidationErrors(errors.ToArray()));
             }
 
@@ -206,10 +207,8 @@ public sealed class PersonService
                 idResult.Value,
                 cancellationToken);
             if (person is null)
-            {
                 return Result.Failure<int>(
                     ServiceErrors.Common.NotFound);
-            }
 
             var personResult = person.Update(
                 dto.FullName,
@@ -232,7 +231,6 @@ public sealed class PersonService
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success();
-
         }
         catch (Exception e)
         {

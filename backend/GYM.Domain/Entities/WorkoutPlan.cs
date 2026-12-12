@@ -7,12 +7,6 @@ namespace GYM.Domain.Entities;
 
 public sealed class WorkoutPlan : Entity
 {
-    public static class Constants
-    {
-        public const int NameMaxLength = 150;
-        public const int DescriptionMaxLength = 1000;
-    }
-
     private WorkoutPlan(
         Id memberId,
         Id trainerId,
@@ -28,10 +22,12 @@ public sealed class WorkoutPlan : Entity
         StartDate = startDate;
         EndDate = endDate;
         IsActive = true;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private WorkoutPlan() { } // For EF Core
+    private WorkoutPlan()
+    {
+    } // For EF Core
 
     public Id MemberId { get; private set; } = default!;
     public Id TrainerId { get; private set; } = default!;
@@ -40,8 +36,8 @@ public sealed class WorkoutPlan : Entity
     public DateOnly StartDate { get; private set; }
     public DateOnly? EndDate { get; private set; }
     public bool IsActive { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Member? Member { get; private set; }
     public Trainer? Trainer { get; private set; }
@@ -90,7 +86,7 @@ public sealed class WorkoutPlan : Entity
         StartDate = startDate;
         EndDate = endDate;
         IsActive = isActive;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }
@@ -122,5 +118,11 @@ public sealed class WorkoutPlan : Entity
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int NameMaxLength = 150;
+        public const int DescriptionMaxLength = 1000;
     }
 }

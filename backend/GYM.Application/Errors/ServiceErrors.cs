@@ -116,4 +116,27 @@ public static class ServiceErrors
             "RefreshToken.Duplicate",
             "A refresh token with the same value already exists.");
     }
+
+    public static class AuthService
+    {
+        public static readonly Error InvalidCredentials = new(
+            "AuthService.InvalidCredentials",
+            "Invalid credentials.");
+
+        public static readonly Error UserNotActive = new(
+            "AuthService.UserNotActive",
+            "This user account has been deactivated.");
+
+        public static readonly Error InvalidRefreshToken = new(
+            "AuthService.InvalidRefreshToken",
+            "The provided refresh token is invalid.");
+
+        public static readonly Error UserNotFound = new(
+            "AuthService.UserNotFound",
+            "The user was not found.");
+
+        public static readonly Error ConcurrencyConflict = new(
+            "AuthService.ConcurrencyConflict",
+            "A concurrency conflict occurred while saving the refresh token.");
+    }
 }

@@ -38,8 +38,8 @@ public sealed class ExerciseServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.ValueObjects.Id.LessThanOrEqualToZero.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.ValueObjects.Id.LessThanOrEqualToZero.Code);
 
         exerciseRepository.Verify(repository => repository.Add(It.IsAny<Exercise>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -78,10 +78,8 @@ public sealed class ExerciseServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Common.NotFound.Code);
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Exercise.Name.AlreadyExists.Code);
+        validationErrors.Errors.Should().Contain(error => error.Code == ServiceErrors.Common.NotFound.Code);
+        validationErrors.Errors.Should().Contain(error => error.Code == ServiceErrors.Exercise.Name.AlreadyExists.Code);
 
         exerciseRepository.Verify(repository => repository.Add(It.IsAny<Exercise>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -120,8 +118,8 @@ public sealed class ExerciseServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.MuscleGroup.Empty.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.MuscleGroup.Empty.Code);
 
         exerciseRepository.Verify(repository => repository.Add(It.IsAny<Exercise>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -151,7 +149,8 @@ public sealed class ExerciseServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be(DomainErrors.ValueObjects.Id.LessThanOrEqualToZero.Code);
 
-        exerciseRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        exerciseRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

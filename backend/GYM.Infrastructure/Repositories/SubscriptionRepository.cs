@@ -25,17 +25,14 @@ internal sealed class SubscriptionRepository : Repository<Subscription>, ISubscr
         Id? excludedSubscriptionId = null,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<Subscription> query = _dbContext.Set<Subscription>()
+        var query = _dbContext.Set<Subscription>()
             .Where(s =>
                 s.MemberId == memberId
                 && s.Status == SubscriptionStatus.Active
                 && s.StartDate <= endDate
                 && s.EndDate >= startDate);
 
-        if (excludedSubscriptionId is not null)
-        {
-            query = query.Where(s => s.Id != excludedSubscriptionId);
-        }
+        if (excludedSubscriptionId is not null) query = query.Where(s => s.Id != excludedSubscriptionId);
 
         return query.AnyAsync(cancellationToken);
     }
@@ -48,9 +45,9 @@ internal sealed class SubscriptionRepository : Repository<Subscription>, ISubscr
         return _dbContext.Set<Subscription>()
             .AnyAsync(
                 s => s.MemberId == memberId
-                    && s.Status == SubscriptionStatus.Active
-                    && s.StartDate <= date
-                    && s.EndDate >= date,
+                     && s.Status == SubscriptionStatus.Active
+                     && s.StartDate <= date
+                     && s.EndDate >= date,
                 cancellationToken);
     }
 }

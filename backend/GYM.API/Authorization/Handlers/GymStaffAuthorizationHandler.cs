@@ -11,33 +11,20 @@ internal sealed class GymStaffAuthorizationHandler : AuthorizationHandler<GymSta
     {
         if (!context.User.IsInRole("Admin") &&
             !context.User.IsInRole("Trainer"))
-        {
             return Task.CompletedTask;
-        }
 
-        if (context.Resource is not HttpContext httpContext)
-        {
-            return Task.CompletedTask;
-        }
+        if (context.Resource is not HttpContext httpContext) return Task.CompletedTask;
 
         if (!int.TryParse(
                 httpContext.Request.RouteValues["gymId"]?.ToString(),
                 out var targetGymId))
-        {
             return Task.CompletedTask;
-        }
 
         var userGymId = context.User.FindFirst("gym_id")?.Value;
 
-        if (!int.TryParse(userGymId, out var currentGymId))
-        {
-            return Task.CompletedTask;
-        }
+        if (!int.TryParse(userGymId, out var currentGymId)) return Task.CompletedTask;
 
-        if (currentGymId == targetGymId)
-        {
-            context.Succeed(requirement);
-        }
+        if (currentGymId == targetGymId) context.Succeed(requirement);
 
         return Task.CompletedTask;
     }

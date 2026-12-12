@@ -7,16 +7,10 @@ namespace GYM.Domain.Entities;
 
 public sealed class Trainer : Entity
 {
-    public static class Constants
-    {
-        public const int SpecializationMaxLength = 150;
-        public const int NotesMaxLength = 1000;
-    }
-
     private Trainer(
         Id personId,
         string? specialization,
-        DateTime hireDate,
+        DateTimeOffset hireDate,
         string? notes)
     {
         PersonId = personId;
@@ -24,18 +18,20 @@ public sealed class Trainer : Entity
         HireDate = hireDate;
         IsActive = true;
         Notes = notes;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Trainer() { } // For EF Core
+    private Trainer()
+    {
+    } // For EF Core
 
     public Id PersonId { get; private set; } = default!;
     public string? Specialization { get; private set; }
-    public DateTime HireDate { get; private set; }
+    public DateTimeOffset HireDate { get; private set; }
     public bool IsActive { get; private set; }
     public string? Notes { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Person? Person { get; private set; }
     public ICollection<Member> Members { get; private set; } = [];
@@ -44,7 +40,7 @@ public sealed class Trainer : Entity
     public static Result<Trainer> Create(
         Id personId,
         string? specialization,
-        DateTime hireDate,
+        DateTimeOffset hireDate,
         string? notes)
     {
         specialization = specialization?.Trim();
@@ -72,7 +68,7 @@ public sealed class Trainer : Entity
         Specialization = specialization;
         IsActive = isActive;
         Notes = notes;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }
@@ -80,7 +76,7 @@ public sealed class Trainer : Entity
     private static Result Validate(
         string? specialization,
         string? notes,
-        DateTime? hireDate)
+        DateTimeOffset? hireDate)
     {
         List<Error> errors = [];
 
@@ -94,7 +90,7 @@ public sealed class Trainer : Entity
         {
             if (hireDate.Value == default)
                 errors.Add(DomainErrors.Entities.Trainer.HireDate.Required);
-            else if (hireDate.Value > DateTime.UtcNow)
+            else if (hireDate.Value > DateTimeOffset.UtcNow)
                 errors.Add(DomainErrors.Entities.Trainer.HireDate.InTheFuture);
         }
 
@@ -102,5 +98,11 @@ public sealed class Trainer : Entity
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int SpecializationMaxLength = 150;
+        public const int NotesMaxLength = 1000;
     }
 }

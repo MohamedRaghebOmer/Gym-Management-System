@@ -46,7 +46,6 @@ internal sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
 
         builder.Property(m => m.JoinDate)
             .IsRequired()
-            .HasColumnType("date")
             .HasColumnName(nameof(Member.JoinDate));
 
         builder.Property(m => m.IsActive)

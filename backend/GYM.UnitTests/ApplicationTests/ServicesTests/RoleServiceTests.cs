@@ -2,6 +2,7 @@ using FluentAssertions;
 using GYM.Application;
 using GYM.Application.DTOs.Role;
 using GYM.Application.ServicesInterfaces;
+using GYM.Domain.Abstractions;
 using GYM.Domain.Entities;
 using GYM.Domain.Repositories;
 using GYM.Domain.Shared;
@@ -17,7 +18,7 @@ public sealed class RoleServiceTests
     public async Task CreateAsync_InvalidName_ReturnsValidationFailureWithoutPersisting()
     {
         var repository = new Mock<IRoleRepository>();
-        var unitOfWork = new Mock<GYM.Domain.Abstractions.IUnitOfWork>();
+        var unitOfWork = new Mock<IUnitOfWork>();
         var service = CreateService(repository, unitOfWork);
 
         var dto = new CreateRoleDto
@@ -31,14 +32,14 @@ public sealed class RoleServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Should().BeOfType<ValidationErrors>();
         repository.Verify(r => r.Add(It.IsAny<Role>()), Times.Never);
-        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<System.Threading.CancellationToken>()), Times.Never);
+        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task UpdateAsync_ExistingRole_UpdatesAndSaves()
     {
         var repository = new Mock<IRoleRepository>();
-        var unitOfWork = new Mock<GYM.Domain.Abstractions.IUnitOfWork>();
+        var unitOfWork = new Mock<IUnitOfWork>();
         var service = CreateService(repository, unitOfWork);
 
         var create = Role.Create("Member", "basic");
@@ -46,7 +47,7 @@ public sealed class RoleServiceTests
         var role = create.Value;
 
         repository
-            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), It.IsAny<System.Threading.CancellationToken>()))
+            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), It.IsAny<CancellationToken>()))
             .ReturnsAsync(role);
 
         var dto = new UpdateRoleDto
@@ -60,18 +61,18 @@ public sealed class RoleServiceTests
         result.IsSuccess.Should().BeTrue();
         role.Name.Should().Be(dto.Name);
         role.Description.Should().Be(dto.Description);
-        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<System.Threading.CancellationToken>()), Times.Once);
+        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task UpdateAsync_NotFound_ReturnsNotFoundWithoutSaving()
     {
         var repository = new Mock<IRoleRepository>();
-        var unitOfWork = new Mock<GYM.Domain.Abstractions.IUnitOfWork>();
+        var unitOfWork = new Mock<IUnitOfWork>();
         var service = CreateService(repository, unitOfWork);
 
         repository
-            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), It.IsAny<System.Threading.CancellationToken>()))
+            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Role?)null);
 
         var dto = new UpdateRoleDto
@@ -84,14 +85,14 @@ public sealed class RoleServiceTests
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Common.NotFound");
-        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<System.Threading.CancellationToken>()), Times.Never);
+        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task UpdateAsync_InvalidData_ReturnsValidationFailureWithoutSaving()
     {
         var repository = new Mock<IRoleRepository>();
-        var unitOfWork = new Mock<GYM.Domain.Abstractions.IUnitOfWork>();
+        var unitOfWork = new Mock<IUnitOfWork>();
         var service = CreateService(repository, unitOfWork);
 
         var create = Role.Create("Member", "basic");
@@ -99,7 +100,7 @@ public sealed class RoleServiceTests
         var role = create.Value;
 
         repository
-            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), It.IsAny<System.Threading.CancellationToken>()))
+            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), It.IsAny<CancellationToken>()))
             .ReturnsAsync(role);
 
         var dto = new UpdateRoleDto
@@ -112,12 +113,12 @@ public sealed class RoleServiceTests
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().BeOfType<ValidationErrors>();
-        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<System.Threading.CancellationToken>()), Times.Never);
+        unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private static IRoleService CreateService(
         Mock<IRoleRepository> repository,
-        Mock<GYM.Domain.Abstractions.IUnitOfWork> unitOfWork)
+        Mock<IUnitOfWork> unitOfWork)
     {
         var provider = new ServiceCollection()
             .AddSingleton(repository.Object)

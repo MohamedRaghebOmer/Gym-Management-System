@@ -22,7 +22,6 @@ internal sealed class GymConfiguration : IEntityTypeConfiguration<Gym>
     private static void ConfigureProperties(EntityTypeBuilder<Gym> builder)
     {
         builder.Property(g => g.Name)
-            .IsRequired()
             .HasMaxLength(Gym.Constants.NameMaxLength)
             .HasColumnName(nameof(Gym.Name));
 

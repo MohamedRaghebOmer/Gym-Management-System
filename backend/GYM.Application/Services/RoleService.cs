@@ -15,9 +15,9 @@ public sealed class RoleService :
     ServiceBase<Role, RoleResponseDto, CreateRoleDto, UpdateRoleDto>,
     IRoleService
 {
+    private readonly ILogger<RoleService> _logger;
     private readonly IRoleRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<RoleService> _logger;
 
     public RoleService(
         IRoleRepository repo,

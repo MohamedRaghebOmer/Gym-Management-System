@@ -1,5 +1,5 @@
-using GYM.Application.Abstractions;
 using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions;
 
 namespace GYM.Application.DTOs.Exercise;
 
@@ -22,6 +22,5 @@ public sealed record ExerciseUpdateDto : IUpdateDto
     [MaxLength(Domain.Entities.Exercise.Constants.VideoUrlMaxLength, ErrorMessage = "VideoUrl is too long.")]
     public string? VideoUrl { get; init; }
 
-    [Required]
-    public required bool IsActive { get; init; }
+    [Required] public required bool IsActive { get; init; }
 }

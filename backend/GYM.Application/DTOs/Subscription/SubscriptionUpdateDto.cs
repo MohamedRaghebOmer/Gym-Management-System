@@ -1,6 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using GYM.Application.Abstractions;
 using GYM.Domain.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace GYM.Application.DTOs.Subscription;
 

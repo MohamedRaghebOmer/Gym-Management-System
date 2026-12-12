@@ -15,12 +15,12 @@ public sealed class UserService :
     ServiceBase<User, UserResponseDto, CreateUserDto, UpdateUserDto>,
     IUserService
 {
-    private readonly IUserRepository _repo;
-    private readonly IPersonRepository _personRepo;
-    private readonly IRoleRepository _roleRepo;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<UserService> _logger;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly IPersonRepository _personRepo;
+    private readonly IUserRepository _repo;
+    private readonly IRoleRepository _roleRepo;
+    private readonly IUnitOfWork _unitOfWork;
 
     public UserService(
         IUserRepository repo,
@@ -28,7 +28,7 @@ public sealed class UserService :
         IRoleRepository roleRepo,
         IUnitOfWork unitOfWork,
         ILogger<UserService> logger,
-        IPasswordHasher passwordHasher)
+        IPasswordHasher hasher)
         : base(repo, unitOfWork, logger)
     {
         _repo = repo;
@@ -36,7 +36,7 @@ public sealed class UserService :
         _roleRepo = roleRepo;
         _unitOfWork = unitOfWork;
         _logger = logger;
-        _passwordHasher = passwordHasher;
+        _passwordHasher = hasher;
     }
 
     public override async Task<Result<int>> CreateAsync(
@@ -55,6 +55,10 @@ public sealed class UserService :
             var roleIdResult = Id.Create(dto.RoleId);
             if (roleIdResult.IsFailure)
                 errors.Add(roleIdResult.Error);
+
+            var usernameResult = Username.Create(dto.Username);
+            if (usernameResult.IsFailure)
+                errors.Add(usernameResult.Error);
 
             // Validate username/password via domain create later
             // Check existence of person and role
@@ -85,11 +89,11 @@ public sealed class UserService :
                     errors.Add(ServiceErrors.User.Person.AlreadyAssociatedWithUser);
             }
 
-            if (!string.IsNullOrWhiteSpace(dto.Username))
+            if (usernameResult.IsSuccess)
             {
                 var existsByUsername =
                     await _repo.ExistsByUsernameAsync(
-                        dto.Username.Trim(), cancellationToken);
+                        usernameResult.Value, cancellationToken);
 
                 if (existsByUsername)
                     errors.Add(ServiceErrors.User.Username.AlreadyExists);
@@ -102,21 +106,17 @@ public sealed class UserService :
             var passwordHash = _passwordHasher.Hash(dto.Password);
 
             var userResult = User.Create(
-                personId: personIdResult.Value,
-                username: dto.Username,
-                passwordHash: passwordHash,
-                roleId: roleIdResult.Value);
+                personIdResult.Value,
+                usernameResult.Value,
+                passwordHash,
+                roleIdResult.Value);
 
             if (userResult.IsFailure)
             {
                 if (userResult.Error is ValidationErrors validationErrors)
-                {
                     errors.AddRange(validationErrors.Errors);
-                }
                 else
-                {
                     errors.Add(userResult.Error);
-                }
             }
 
             if (errors.Count > 0)
@@ -141,22 +141,34 @@ public sealed class UserService :
     {
         try
         {
+            List<Error> errors = [];
+
             var idResult = Id.Create(userId);
             if (idResult.IsFailure)
-                return Result.Failure(idResult.Error);
+                errors.Add(idResult.Error);
+
+            var usernameResult = Username.Create(dto.Username);
+            if (usernameResult.IsFailure)
+                errors.Add(usernameResult.Error);
+
+            if (errors.Count > 0)
+                return Result.Failure(new ValidationErrors(errors.ToArray()));
 
             var user = await _repo.GetByIdAsync(idResult.Value, cancellationToken);
             if (user is null)
                 return Result.Failure(ServiceErrors.Common.NotFound);
 
             // Check username uniqueness
-            var existing = await _repo.GetByUsernameAsync(dto.Username.Trim(), cancellationToken);
+            var existing = await _repo.GetByUsernameAsync(
+                usernameResult.Value,
+                cancellationToken);
+
             if (existing is not null && existing.Id != user.Id)
                 return Result.Failure(ServiceErrors.User.Username.AlreadyExists);
 
-            string passwordHash = _passwordHasher.Hash(dto.Password);
+            var passwordHash = _passwordHasher.Hash(dto.Password);
 
-            var updateResult = user.Update(dto.Username, passwordHash, dto.IsActive);
+            var updateResult = user.Update(usernameResult.Value, passwordHash, dto.IsActive);
             if (updateResult.IsFailure)
                 return Result.Failure(updateResult.Error);
 

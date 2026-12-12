@@ -5,6 +5,8 @@ using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Entities;
 using GYM.Domain.Repositories;
+using GYM.Domain.Shared;
+using GYM.Domain.ValueObjects;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 
@@ -23,7 +25,7 @@ public sealed class GymServiceTests
         var result = await service.CreateAsync(dto);
 
         result.IsFailure.Should().BeTrue();
-        var validation = result.Error.Should().BeOfType<GYM.Domain.Shared.ValidationErrors>().Subject;
+        var validation = result.Error.Should().BeOfType<ValidationErrors>().Subject;
         validation.Errors.Should().ContainSingle(e => e.Code == "Gym.Name.TooShort");
         repository.Verify(r => r.Add(It.IsAny<Gym>()), Times.Never);
         unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -39,7 +41,7 @@ public sealed class GymServiceTests
         var cancellationToken = new CancellationTokenSource().Token;
 
         repository
-            .Setup(r => r.GetByIdAsync(It.Is<GYM.Domain.ValueObjects.Id>(id => id.Value == 12), cancellationToken))
+            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), cancellationToken))
             .ReturnsAsync(gym);
 
         var dto = new UpdateGymDto { Name = "Updated Name" };
@@ -48,7 +50,7 @@ public sealed class GymServiceTests
 
         result.IsSuccess.Should().BeTrue();
         gym.Name.Should().Be("Updated Name");
-        repository.Verify(r => r.GetByIdAsync(It.Is<GYM.Domain.ValueObjects.Id>(id => id.Value == 12), cancellationToken), Times.Once);
+        repository.Verify(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), cancellationToken), Times.Once);
         unitOfWork.Verify(u => u.SaveChangesAsync(cancellationToken), Times.Once);
     }
 
@@ -62,7 +64,7 @@ public sealed class GymServiceTests
         var dto = new UpdateGymDto { Name = "Name" };
 
         repository
-            .Setup(r => r.GetByIdAsync(It.Is<GYM.Domain.ValueObjects.Id>(id => id.Value == 12), cancellationToken))
+            .Setup(r => r.GetByIdAsync(It.Is<Id>(id => id.Value == 12), cancellationToken))
             .ReturnsAsync((Gym?)null);
 
         var result = await service.UpdateAsync(12, dto, cancellationToken);

@@ -1,5 +1,6 @@
 using GYM.Domain.Entities;
 using GYM.Domain.Repositories;
+using GYM.Domain.ValueObjects;
 using GYM.Infrastructure.Abstractions;
 using GYM.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -16,19 +17,28 @@ internal sealed class RefreshTokenRepository : Repository<RefreshToken>, IRefres
         _dbContext = dbContext;
     }
 
-    public Task<RefreshToken?> GetByTokenAsync(
-        string token,
+    public Task<RefreshToken?> GetByTokenHashAsync(
+        string tokenHash,
         CancellationToken cancellationToken = default)
     {
         return _dbContext.Set<RefreshToken>()
-            .FirstOrDefaultAsync(rt => rt.Token == token, cancellationToken);
+            .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
     }
 
-    public Task<bool> ExistsByTokenAsync(
-        string token,
+    public Task<bool> ExistsByTokenHashAsync(
+        string tokenHash,
         CancellationToken cancellationToken = default)
     {
         return _dbContext.Set<RefreshToken>()
-            .AnyAsync(rt => rt.Token == token, cancellationToken);
+            .AnyAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
+    }
+
+    public Task<List<RefreshToken>> GetAllNotRevokedTokensBelongToUserId(
+        Id tokenUserId,
+        CancellationToken cancellationToken = default)
+    {
+        return _dbContext.RefreshTokens
+            .Where(t => t.UserId == tokenUserId && !t.IsRevoked)
+            .ToListAsync(cancellationToken);
     }
 }

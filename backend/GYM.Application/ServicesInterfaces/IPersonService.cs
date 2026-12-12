@@ -7,5 +7,4 @@ namespace GYM.Application.ServicesInterfaces;
 public interface IPersonService :
     IService<Person, PersonResponseDto, CreatePersonDto, UpdatePersonDto>
 {
-
 }

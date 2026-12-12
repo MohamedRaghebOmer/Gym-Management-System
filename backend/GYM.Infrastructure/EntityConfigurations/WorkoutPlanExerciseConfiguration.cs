@@ -64,7 +64,8 @@ internal sealed class WorkoutPlanExerciseConfiguration : IEntityTypeConfiguratio
     {
         builder.HasIndex(wpe => new { wpe.WorkoutPlanId, wpe.ExerciseId })
             .IsUnique()
-            .HasDatabaseName($"UX_{TableName}_{nameof(WorkoutPlanExercise.WorkoutPlanId)}_{nameof(WorkoutPlanExercise.ExerciseId)}");
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(WorkoutPlanExercise.WorkoutPlanId)}_{nameof(WorkoutPlanExercise.ExerciseId)}");
 
         builder.HasIndex(wpe => wpe.ExerciseId)
             .HasDatabaseName($"IX_{TableName}_{nameof(WorkoutPlanExercise.ExerciseId)}");

@@ -17,14 +17,14 @@ public sealed record WorkoutPlanExerciseResponseDto(
     public static WorkoutPlanExerciseResponseDto FromEntity(Domain.Entities.WorkoutPlanExercise entity)
     {
         return new WorkoutPlanExerciseResponseDto(
-            Id: entity.Id.Value,
-            WorkoutPlanId: entity.WorkoutPlanId.Value,
-            ExerciseId: entity.ExerciseId.Value,
-            Sets: entity.Sets,
-            Reps: entity.Reps,
-            Weight: entity.Weight,
-            RestSeconds: entity.RestSeconds,
-            DisplayOrder: entity.DisplayOrder,
-            Notes: entity.Notes);
+            entity.Id.Value,
+            entity.WorkoutPlanId.Value,
+            entity.ExerciseId.Value,
+            entity.Sets,
+            entity.Reps,
+            entity.Weight,
+            entity.RestSeconds,
+            entity.DisplayOrder,
+            entity.Notes);
     }
 }

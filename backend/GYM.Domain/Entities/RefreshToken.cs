@@ -7,81 +7,68 @@ namespace GYM.Domain.Entities;
 
 public sealed class RefreshToken : Entity
 {
-    public static class Constants
-    {
-        public const int TokenMaxLength = 500;
-    }
-
     private RefreshToken(
         Id userId,
-        string token,
-        DateTime expiresAt)
+        string tokenHash,
+        DateTimeOffset expiresAt)
     {
         UserId = userId;
-        Token = token;
+        TokenHash = tokenHash;
         ExpiresAt = expiresAt;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private RefreshToken() { } // For EF Core
+    private RefreshToken()
+    {
+    } // For EF Core
 
     public Id UserId { get; private set; } = default!;
-    public string Token { get; private set; } = null!;
-    public DateTime ExpiresAt { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? RevokedAt { get; private set; }
+    public string TokenHash { get; private set; } = null!;
+    public string? ReplacedByTokenHash { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset ExpiresAt { get; private set; }
+    public bool IsRevoked { get; private set; }
+    public DateTimeOffset? RevokedAt { get; private set; }
+    public Guid Version { get; private set; } = Guid.NewGuid();
 
     public User? User { get; private set; }
 
-    public bool IsActive => RevokedAt is null && DateTime.UtcNow < ExpiresAt;
-
     public static Result<RefreshToken> Create(
         Id userId,
-        string token,
-        DateTime expiresAt)
+        string tokenHash,
+        DateTimeOffset expiresAt)
     {
-        token = token.Trim();
+        tokenHash = tokenHash.Trim();
 
-        var result = Validate(token, expiresAt);
+        var result = Validate(tokenHash, expiresAt);
         if (result.IsFailure)
             return Result.Failure<RefreshToken>(result.Error);
 
-        return new RefreshToken(userId, token, expiresAt);
+        return new RefreshToken(userId, tokenHash, expiresAt);
     }
 
-    public Result Update(
-        string token,
-        DateTime expiresAt)
+    public Result Revoke(string? replacedByTokenHash = null)
     {
-        token = token.Trim();
-
-        var result = Validate(token, expiresAt);
-        if (result.IsFailure)
-            return Result.Failure(result.Error);
-
-        Token = token;
-        ExpiresAt = expiresAt;
-
-        return Result.Success();
-    }
-
-    public Result Revoke()
-    {
-        if (RevokedAt is not null)
+        if (IsRevoked)
             return Result.Failure(DomainErrors.Entities.RefreshToken.AlreadyRevoked);
 
-        RevokedAt = DateTime.UtcNow;
+        IsRevoked = true;
+        RevokedAt = DateTimeOffset.UtcNow;
+        ReplacedByTokenHash = replacedByTokenHash;
+
+        Version = Guid.NewGuid();
+
         return Result.Success();
     }
 
-    private static Result Validate(string token, DateTime expiresAt)
+    private static Result Validate(string tokenHash, DateTimeOffset expiresAt)
     {
         List<Error> errors = [];
 
-        if (string.IsNullOrWhiteSpace(token))
-            errors.Add(DomainErrors.Entities.RefreshToken.Token.Empty);
-        else if (token.Length > Constants.TokenMaxLength)
-            errors.Add(DomainErrors.Entities.RefreshToken.Token.TooLong);
+        if (string.IsNullOrWhiteSpace(tokenHash))
+            errors.Add(DomainErrors.Entities.RefreshToken.TokenHash.Empty);
+        else if (tokenHash.Length > Constants.TokenHashMaxLength)
+            errors.Add(DomainErrors.Entities.RefreshToken.TokenHash.TooLong);
 
         if (expiresAt == default)
             errors.Add(DomainErrors.Entities.RefreshToken.ExpiresAt.Required);
@@ -90,5 +77,11 @@ public sealed class RefreshToken : Entity
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int TokenHashMaxLength = 60;
+        public const int ReplacedByTokenHashMaxLength = 500;
     }
 }

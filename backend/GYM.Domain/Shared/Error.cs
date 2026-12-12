@@ -15,19 +15,25 @@ public record Error : IEquatable<Error>
 
     public string Message { get; }
 
-    public static implicit operator string(Error error) => error.Code;
-
     public virtual bool Equals(Error? other)
     {
-        if (other is null)
-        {
-            return false;
-        }
+        if (other is null) return false;
 
         return Code == other.Code && Message == other.Message;
     }
 
-    public override int GetHashCode() => HashCode.Combine(Code, Message);
+    public static implicit operator string(Error error)
+    {
+        return error.Code;
+    }
 
-    public override string ToString() => $"{Code}.{Message}";
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Code, Message);
+    }
+
+    public override string ToString()
+    {
+        return $"{Code}.{Message}";
+    }
 }

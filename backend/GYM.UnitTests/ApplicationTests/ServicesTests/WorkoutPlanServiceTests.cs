@@ -14,17 +14,16 @@ namespace GYM.UnitTests.ApplicationTests.ServicesTests;
 
 public sealed class WorkoutPlanServiceTests
 {
-    private readonly Mock<IWorkoutPlanRepository> _repoMock = new();
-    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<ILogger<WorkoutPlanService>> _loggerMock = new();
-
-    private readonly WorkoutPlanService _sut;
-
     private static readonly Id MemberId = Id.FromDatabase(10);
     private static readonly Id TrainerId = Id.FromDatabase(20);
 
     private static readonly DateOnly StartDate = new(2026, 11, 7);
     private static readonly DateOnly EndDate = new(2026, 12, 7);
+    private readonly Mock<ILogger<WorkoutPlanService>> _loggerMock = new();
+    private readonly Mock<IWorkoutPlanRepository> _repoMock = new();
+
+    private readonly WorkoutPlanService _sut;
+    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
 
     public WorkoutPlanServiceTests()
     {

@@ -11,9 +11,15 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
 
-      Jwt__Key: ${JWT_KEY?JWT_KEY is required}
-      Jwt__Issuer: ${JWT_ISSUER?JWT_ISSUER is required}
-      Jwt__Audience: ${JWT_AUDIENCE?JWT_AUDIENCE is required}
+      # JWT
+      Jwt__Issuer: ${JWT_ISSUER:?JWT_ISSUER is required}
+      Jwt__Audience: ${JWT_AUDIENCE:?JWT_AUDIENCE is required}
+      Jwt__KeyId: ${JWT_KEY_ID:?JWT_KEY_ID is required}
+      Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-5}
+      Jwt__RefreshTokenDays: ${JWT_REFRESH_TOKEN_DAYS:-30}
+
+      JWT_PRIVATE_KEY_BASE64: ${JWT_PRIVATE_KEY_BASE64:?JWT_PRIVATE_KEY_BASE64 is required}
+      JWT_PUBLIC_KEY_BASE64: ${JWT_PUBLIC_KEY_BASE64:?JWT_PUBLIC_KEY_BASE64 is required}
 
       # HTTP
       ASPNETCORE_HTTP_PORTS: 8080

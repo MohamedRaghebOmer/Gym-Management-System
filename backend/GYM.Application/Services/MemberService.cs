@@ -15,11 +15,11 @@ public sealed class MemberService :
     ServiceBase<Member, MemberResponseDto, CreateMemberDto, MemberUpdateDto>,
     IMemberService
 {
-    private readonly IMemberRepository _repo;
+    private readonly ILogger<MemberService> _logger;
     private readonly IPersonRepository _personRepo;
+    private readonly IMemberRepository _repo;
     private readonly ITrainerRepository _trainerRepo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<MemberService> _logger;
 
     public MemberService(
         IMemberRepository repo,
@@ -73,7 +73,8 @@ public sealed class MemberService :
                 if (!trainerExists)
                     errors.Add(ServiceErrors.Common.NotFound);
 
-                var memberExistsByTrainer = await _repo.ExistsByTrainerIdAsync(trainerIdResult.Value, cancellationToken);
+                var memberExistsByTrainer =
+                    await _repo.ExistsByTrainerIdAsync(trainerIdResult.Value, cancellationToken);
                 if (memberExistsByTrainer)
                     errors.Add(ServiceErrors.Member.Trainer.AlreadyAssociatedWithMember);
             }
@@ -142,7 +143,8 @@ public sealed class MemberService :
                     if (!trainerExists)
                         errors.Add(ServiceErrors.Common.NotFound);
 
-                    var existingMemberByTrainer = await _repo.GetByTrainerIdAsync(trainerIdResult.Value, cancellationToken);
+                    var existingMemberByTrainer =
+                        await _repo.GetByTrainerIdAsync(trainerIdResult.Value, cancellationToken);
                     if (existingMemberByTrainer is not null && existingMemberByTrainer.Id != member.Id)
                         errors.Add(ServiceErrors.Member.Trainer.AlreadyAssociatedWithMember);
                 }

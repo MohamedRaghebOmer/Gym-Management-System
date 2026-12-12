@@ -15,10 +15,10 @@ public sealed class TrainerService :
     ServiceBase<Trainer, TrainerResponseDto, CreateTrainerDto, TrainerUpdateDto>,
     ITrainerService
 {
-    private readonly ITrainerRepository _repo;
-    private readonly IPersonRepository _personRepo;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<TrainerService> _logger;
+    private readonly IPersonRepository _personRepo;
+    private readonly ITrainerRepository _repo;
+    private readonly IUnitOfWork _unitOfWork;
 
     public TrainerService(
         ITrainerRepository repo,

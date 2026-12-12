@@ -8,19 +8,19 @@ public sealed record UserResponseDto(
     string Username,
     int RoleId,
     bool IsActive,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt)
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt)
     : IResponseDto<Domain.Entities.User, UserResponseDto>
 {
     public static UserResponseDto FromEntity(Domain.Entities.User entity)
     {
         return new UserResponseDto(
-            Id: entity.Id.Value,
-            PersonId: entity.PersonId.Value,
-            Username: entity.Username,
-            RoleId: entity.RoleId.Value,
-            IsActive: entity.IsActive,
-            CreatedAt: entity.CreatedAt,
-            UpdatedAt: entity.UpdatedAt);
+            entity.Id.Value,
+            entity.PersonId.Value,
+            entity.Username.Value,
+            entity.RoleId.Value,
+            entity.IsActive,
+            entity.CreatedAt,
+            entity.UpdatedAt);
     }
 }

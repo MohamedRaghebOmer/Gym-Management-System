@@ -1,5 +1,5 @@
-using GYM.Application.Abstractions;
 using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions;
 
 namespace GYM.Application.DTOs.User;
 
@@ -16,6 +16,5 @@ public sealed record UpdateUserDto : IUpdateDto
     [DataType(DataType.Password)]
     public required string Password { get; init; }
 
-    [Required]
-    public required bool IsActive { get; init; }
+    [Required] public required bool IsActive { get; init; }
 }

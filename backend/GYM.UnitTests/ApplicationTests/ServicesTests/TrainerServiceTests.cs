@@ -74,8 +74,8 @@ public sealed class TrainerServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Trainer.Person.AlreadyAssociatedWithTrainer.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Trainer.Person.AlreadyAssociatedWithTrainer.Code);
 
         trainerRepository.Verify(repository => repository.Add(It.IsAny<Trainer>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -102,7 +102,8 @@ public sealed class TrainerServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        trainerRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        trainerRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

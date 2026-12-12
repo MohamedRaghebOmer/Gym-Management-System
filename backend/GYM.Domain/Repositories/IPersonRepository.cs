@@ -5,5 +5,4 @@ namespace GYM.Domain.Repositories;
 
 public interface IPersonRepository : IRepository<Person>
 {
-
 }

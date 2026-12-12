@@ -15,9 +15,9 @@ public sealed class GymService :
     ServiceBase<Gym, GymResponseDto, CreateGymDto, UpdateGymDto>,
     IGymService
 {
+    private readonly ILogger<GymService> _logger;
     private readonly IGymRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<GymService> _logger;
 
     public GymService(
         IGymRepository repo,
@@ -42,13 +42,9 @@ public sealed class GymService :
             if (gymResult.IsFailure)
             {
                 if (gymResult.Error is ValidationErrors ve)
-                {
                     errors.AddRange(ve.Errors);
-                }
                 else
-                {
                     errors.Add(gymResult.Error);
-                }
             }
 
             if (errors.Count > 0)
@@ -79,13 +75,9 @@ public sealed class GymService :
             if (idResult.IsFailure)
             {
                 if (idResult.Error is ValidationErrors ve)
-                {
                     errors.AddRange(ve.Errors);
-                }
                 else
-                {
                     errors.Add(idResult.Error);
-                }
             }
 
             var gym = await _repo.GetByIdAsync(idResult.Value, cancellationToken);
@@ -96,13 +88,9 @@ public sealed class GymService :
             if (gymResult.IsFailure)
             {
                 if (gymResult.Error is ValidationErrors ve)
-                {
                     errors.AddRange(ve.Errors);
-                }
                 else
-                {
                     errors.Add(gymResult.Error);
-                }
             }
 
             if (errors.Count > 0)

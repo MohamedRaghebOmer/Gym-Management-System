@@ -83,7 +83,8 @@ internal sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subsc
             .HasDatabaseName($"IX_{TableName}_{nameof(Subscription.Status)}");
 
         builder.HasIndex(s => new { s.MemberId, s.Status, s.StartDate, s.EndDate })
-            .HasDatabaseName($"IX_{TableName}_{nameof(Subscription.MemberId)}_{nameof(Subscription.Status)}_{nameof(Subscription.StartDate)}_{nameof(Subscription.EndDate)}");
+            .HasDatabaseName(
+                $"IX_{TableName}_{nameof(Subscription.MemberId)}_{nameof(Subscription.Status)}_{nameof(Subscription.StartDate)}_{nameof(Subscription.EndDate)}");
     }
 
     private static void ConfigureCheckConstraints(EntityTypeBuilder<Subscription> builder)

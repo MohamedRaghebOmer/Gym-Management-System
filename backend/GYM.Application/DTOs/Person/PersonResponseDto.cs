@@ -10,19 +10,19 @@ public sealed record PersonResponseDto(
     DateOnly? DateOfBirth,
     byte Gender,
     string? Address,
-    DateTime CreatedAt)
+    DateTimeOffset CreatedAt)
     : IResponseDto<Domain.Entities.Person, PersonResponseDto>
 {
     public static PersonResponseDto FromEntity(Domain.Entities.Person entity)
     {
         return new PersonResponseDto(
-            GymId: entity.GymId.Value,
-            Fullname: entity.FullName,
-            Phone: entity.Phone.Value,
-            Email: entity.Email?.Value,
-            DateOfBirth: entity.DateOfBirth?.Value,
-            Gender: (byte)entity.Gender,
-            Address: entity.Address,
-            CreatedAt: entity.CreatedAt);
+            entity.GymId.Value,
+            entity.FullName,
+            entity.Phone.Value,
+            entity.Email?.Value,
+            entity.DateOfBirth?.Value,
+            (byte)entity.Gender,
+            entity.Address,
+            entity.CreatedAt);
     }
 }

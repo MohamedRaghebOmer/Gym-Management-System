@@ -11,9 +11,8 @@
       <DependentUpon>docker-compose.yml</DependentUpon>
     </None>
     <None Include="docker-compose.yml" />
-    <None Include=".dockerignore" />
   </ItemGroup>
-	<PropertyGroup>
-		<DockerComposeProjectName>gym-management-system</DockerComposeProjectName>
-	</PropertyGroup>
+  <PropertyGroup>
+    <DockerComposeProjectName>gym-management-system</DockerComposeProjectName>
+  </PropertyGroup>
 </Project>

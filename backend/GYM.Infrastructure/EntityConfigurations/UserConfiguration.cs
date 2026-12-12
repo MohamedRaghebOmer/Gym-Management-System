@@ -33,6 +33,9 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.Username)
             .IsRequired()
+            .HasConversion(
+                v => v.Value,
+                v => Username.FromDatabase(v))
             .HasMaxLength(User.Constants.UsernameMaxLength)
             .HasColumnName(nameof(User.Username));
 

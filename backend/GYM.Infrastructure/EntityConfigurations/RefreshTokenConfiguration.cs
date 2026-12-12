@@ -30,10 +30,14 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
                 value => value.Value,
                 value => Id.FromDatabase(value));
 
-        builder.Property(rt => rt.Token)
+        builder.Property(rt => rt.TokenHash)
             .IsRequired()
-            .HasMaxLength(RefreshToken.Constants.TokenMaxLength)
-            .HasColumnName(nameof(RefreshToken.Token));
+            .HasMaxLength(RefreshToken.Constants.TokenHashMaxLength)
+            .HasColumnName(nameof(RefreshToken.TokenHash));
+
+        builder.Property(rt => rt.ReplacedByTokenHash)
+            .HasMaxLength(RefreshToken.Constants.ReplacedByTokenHashMaxLength)
+            .HasColumnName(nameof(RefreshToken.ReplacedByTokenHash));
 
         builder.Property(rt => rt.ExpiresAt)
             .IsRequired()
@@ -45,16 +49,26 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
 
         builder.Property(rt => rt.RevokedAt)
             .HasColumnName(nameof(RefreshToken.RevokedAt));
+
+        builder.Property(rt => rt.IsRevoked)
+            .IsRequired()
+            .HasColumnName(nameof(RefreshToken.IsRevoked));
+
+        builder.Property(x => x.Version)
+            .IsConcurrencyToken();
     }
 
     private static void ConfigureIndexes(EntityTypeBuilder<RefreshToken> builder)
     {
-        builder.HasIndex(rt => rt.Token)
+        builder.HasIndex(rt => rt.TokenHash)
             .IsUnique()
-            .HasDatabaseName($"UX_{TableName}_{nameof(RefreshToken.Token)}");
+            .HasDatabaseName($"UX_{TableName}_{nameof(RefreshToken.TokenHash)}");
 
         builder.HasIndex(rt => rt.UserId)
             .HasDatabaseName($"IX_{TableName}_{nameof(RefreshToken.UserId)}");
+
+        builder.HasIndex(rt => rt.IsRevoked)
+            .HasDatabaseName($"IX_{TableName}_{nameof(RefreshToken.IsRevoked)}");
     }
 
     private static void ConfigureCheckConstraints(EntityTypeBuilder<RefreshToken> builder)
@@ -62,8 +76,8 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
         builder.ToTable(table =>
         {
             table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(RefreshToken.Token)}",
-                $"length(\"{nameof(RefreshToken.Token)}\") > 0 AND length(\"{nameof(RefreshToken.Token)}\") <= {RefreshToken.Constants.TokenMaxLength}");
+                $"CK_{TableName}_{nameof(RefreshToken.TokenHash)}",
+                $"length(\"{nameof(RefreshToken.TokenHash)}\") > 0 AND length(\"{nameof(RefreshToken.TokenHash)}\") <= {RefreshToken.Constants.TokenHashMaxLength}");
         });
     }
 

@@ -7,11 +7,6 @@ namespace GYM.Domain.Entities;
 
 public sealed class WorkoutPlanExercise : Entity
 {
-    public static class Constants
-    {
-        public const int NotesMaxLength = 500;
-    }
-
     private WorkoutPlanExercise(
         Id workoutPlanId,
         Id exerciseId,
@@ -32,7 +27,9 @@ public sealed class WorkoutPlanExercise : Entity
         Notes = notes;
     }
 
-    private WorkoutPlanExercise() { } // For EF Core
+    private WorkoutPlanExercise()
+    {
+    } // For EF Core
 
     public Id WorkoutPlanId { get; private set; } = default!;
     public Id ExerciseId { get; private set; } = default!;
@@ -125,5 +122,10 @@ public sealed class WorkoutPlanExercise : Entity
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int NotesMaxLength = 500;
     }
 }

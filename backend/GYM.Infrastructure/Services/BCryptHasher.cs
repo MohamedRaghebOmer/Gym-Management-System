@@ -2,7 +2,7 @@ using GYM.Application.Abstractions;
 
 namespace GYM.Infrastructure.Services;
 
-internal sealed class BCryptPasswordHasher : IPasswordHasher
+public sealed class BCryptHasher : IPasswordHasher
 {
     public string Hash(string password)
     {

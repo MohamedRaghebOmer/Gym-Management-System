@@ -21,10 +21,12 @@ public sealed class Subscription : Entity
         EndDate = endDate;
         Price = price;
         Status = SubscriptionStatus.Active;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Subscription() { } // For EF Core
+    private Subscription()
+    {
+    } // For EF Core
 
     public Id MemberId { get; private set; } = default!;
     public Id MembershipPlanId { get; private set; } = default!;
@@ -32,8 +34,8 @@ public sealed class Subscription : Entity
     public DateOnly EndDate { get; private set; }
     public Money Price { get; private set; } = default!;
     public SubscriptionStatus Status { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Member? Member { get; private set; }
     public MembershipPlan? MembershipPlan { get; private set; }
@@ -67,7 +69,7 @@ public sealed class Subscription : Entity
         EndDate = endDate;
         Price = price;
         Status = status;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }

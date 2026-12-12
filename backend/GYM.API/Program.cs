@@ -2,7 +2,7 @@ using GYM.API.Extensions;
 
 namespace GYM.API;
 
-public partial class Program
+public class Program
 {
     public static async Task Main(string[] args)
     {

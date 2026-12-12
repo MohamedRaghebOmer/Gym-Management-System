@@ -15,9 +15,9 @@ public abstract class ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>
     where TCreateDto : ICreateDto
     where TUpdateDto : IUpdateDto
 {
+    private readonly ILogger<ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>> _logger;
     private readonly IRepository<TEntity> _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>> _logger;
 
     protected ServiceBase(
         IRepository<TEntity> repo,
@@ -53,10 +53,8 @@ public abstract class ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>
                 cancellationToken);
 
             if (entity is null)
-            {
                 return Result.Failure<TResponseDto>(
                     ServiceErrors.Common.NotFound);
-            }
 
             return TResponseDto.FromEntity(entity);
         }
@@ -121,7 +119,9 @@ public abstract class ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>
         catch (Exception e)
         {
             Console.WriteLine(e);
-            _logger.LogError(e, "An unexpected error occurred while checking the existence of an entity of type {EntityType} with ID {Id}.", typeof(TEntity).Name, id);
+            _logger.LogError(e,
+                "An unexpected error occurred while checking the existence of an entity of type {EntityType} with ID {Id}.",
+                typeof(TEntity).Name, id);
 
             return Result.Failure<bool>(ServiceErrors.Common.Unexpected);
         }
@@ -152,10 +152,8 @@ public abstract class ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>
                 cancellationToken);
 
             if (!isDeleted)
-            {
                 return Result.Failure<bool>(
                     ServiceErrors.Common.NotFound);
-            }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -164,7 +162,9 @@ public abstract class ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>
         catch (Exception e)
         {
             Console.WriteLine(e);
-            _logger.LogError(e, "An unexpected error occurred while deleting an entity of type {EntityType} with ID {Id}.", typeof(TEntity).Name, id);
+            _logger.LogError(e,
+                "An unexpected error occurred while deleting an entity of type {EntityType} with ID {Id}.",
+                typeof(TEntity).Name, id);
 
             return Result.Failure<bool>(ServiceErrors.Common.Unexpected);
         }

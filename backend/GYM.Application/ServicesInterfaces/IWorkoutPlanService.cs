@@ -7,5 +7,4 @@ namespace GYM.Application.ServicesInterfaces;
 public interface IWorkoutPlanService :
     IService<WorkoutPlan, WorkoutResponseDto, CreateWorkoutPlanDto, UpdateWorkoutPlanDto>
 {
-
 }

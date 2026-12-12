@@ -16,11 +16,11 @@ public sealed class SubscriptionService :
     ServiceBase<Subscription, SubscriptionResponseDto, CreateSubscriptionDto, SubscriptionUpdateDto>,
     ISubscriptionService
 {
-    private readonly ISubscriptionRepository _repo;
+    private readonly ILogger<SubscriptionService> _logger;
     private readonly IMemberRepository _memberRepo;
     private readonly IMembershipPlanRepository _membershipPlanRepo;
+    private readonly ISubscriptionRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<SubscriptionService> _logger;
 
     public SubscriptionService(
         ISubscriptionRepository repo,
@@ -174,7 +174,8 @@ public sealed class SubscriptionService :
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unexpected error occurred while updating subscription {SubscriptionId}.", subscriptionId);
+            _logger.LogError(ex, "An unexpected error occurred while updating subscription {SubscriptionId}.",
+                subscriptionId);
             return Result.Failure(ServiceErrors.Common.Unexpected);
         }
     }

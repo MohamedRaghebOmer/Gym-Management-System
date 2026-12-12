@@ -1,5 +1,5 @@
-﻿using GYM.Application.Abstractions;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions;
 
 namespace GYM.Application.DTOs.WorkoutPlan;
 
@@ -21,6 +21,5 @@ public sealed record UpdateWorkoutPlanDto : IUpdateDto
     [DataType(DataType.Date, ErrorMessage = "EndDate must be a valid date.")]
     public DateOnly? EndDate { get; init; }
 
-    [Required]
-    public bool IsActive { get; init; }
+    [Required] public bool IsActive { get; init; }
 }

@@ -6,5 +6,4 @@ namespace GYM.Application.ServicesInterfaces;
 
 public interface IUserService : IService<User, UserResponseDto, CreateUserDto, UpdateUserDto>
 {
-
 }

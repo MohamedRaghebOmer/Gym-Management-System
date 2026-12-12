@@ -36,7 +36,6 @@ internal sealed class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
 
         builder.Property(t => t.HireDate)
             .IsRequired()
-            .HasColumnType("date")
             .HasColumnName(nameof(Trainer.HireDate));
 
         builder.Property(t => t.IsActive)

@@ -12,14 +12,15 @@ using Microsoft.Extensions.Logging;
 namespace GYM.Application.Services;
 
 public sealed class WorkoutPlanExerciseService
-    : ServiceBase<WorkoutPlanExercise, WorkoutPlanExerciseResponseDto, CreateWorkoutPlanExerciseDto, WorkoutPlanExerciseUpdateDto>,
-      IWorkoutPlanExerciseService
+    : ServiceBase<WorkoutPlanExercise, WorkoutPlanExerciseResponseDto, CreateWorkoutPlanExerciseDto,
+            WorkoutPlanExerciseUpdateDto>,
+        IWorkoutPlanExerciseService
 {
-    private readonly IWorkoutPlanExerciseRepository _repo;
-    private readonly IWorkoutPlanRepository _workoutPlanRepo;
     private readonly IExerciseRepository _exerciseRepo;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<WorkoutPlanExerciseService> _logger;
+    private readonly IWorkoutPlanExerciseRepository _repo;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IWorkoutPlanRepository _workoutPlanRepo;
 
     public WorkoutPlanExerciseService(
         IWorkoutPlanExerciseRepository repo,
@@ -54,7 +55,8 @@ public sealed class WorkoutPlanExerciseService
 
             if (workoutPlanIdResult.IsSuccess)
             {
-                var workoutPlanExists = await _workoutPlanRepo.ExistsAsync(workoutPlanIdResult.Value, cancellationToken);
+                var workoutPlanExists =
+                    await _workoutPlanRepo.ExistsAsync(workoutPlanIdResult.Value, cancellationToken);
                 if (!workoutPlanExists)
                     errors.Add(ServiceErrors.Common.NotFound);
             }
@@ -144,7 +146,8 @@ public sealed class WorkoutPlanExerciseService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unexpected error occurred while updating workout plan exercise {WorkoutPlanExerciseId}.", id);
+            _logger.LogError(ex,
+                "An unexpected error occurred while updating workout plan exercise {WorkoutPlanExerciseId}.", id);
             return Result.Failure(ServiceErrors.Common.Unexpected);
         }
     }

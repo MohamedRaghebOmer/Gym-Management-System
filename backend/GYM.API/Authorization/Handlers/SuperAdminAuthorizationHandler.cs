@@ -9,19 +9,12 @@ public sealed class SuperAdminAuthorizationHandler : AuthorizationHandler<SuperA
         AuthorizationHandlerContext context,
         SuperAdminRequirement requirement)
     {
-        if (!context.User.IsInRole("SuperAdmin"))
-        {
-            return Task.CompletedTask;
-        }
+        if (!context.User.IsInRole("SuperAdmin")) return Task.CompletedTask;
 
-        if (context.Resource is not HttpContext httpContext)
-        {
-            return Task.CompletedTask;
-        }
+        if (context.Resource is not HttpContext httpContext) return Task.CompletedTask;
 
         context.Succeed(requirement);
 
         return Task.CompletedTask;
-
     }
 }

@@ -15,10 +15,10 @@ public sealed class ExerciseService :
     ServiceBase<Exercise, ExerciseResponseDto, CreateExerciseDto, ExerciseUpdateDto>,
     IExerciseService
 {
-    private readonly IExerciseRepository _repo;
     private readonly IGymRepository _gymRepo;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ExerciseService> _logger;
+    private readonly IExerciseRepository _repo;
+    private readonly IUnitOfWork _unitOfWork;
 
     public ExerciseService(
         IExerciseRepository repo,

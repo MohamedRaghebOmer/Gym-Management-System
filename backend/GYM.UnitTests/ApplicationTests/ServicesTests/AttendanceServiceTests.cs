@@ -54,7 +54,7 @@ public sealed class AttendanceServiceTests
         var dto = new CreateAttendanceDto
         {
             MemberId = 5,
-            CheckIn = new DateTime(2026, 5, 1, 9, 0, 0, DateTimeKind.Utc),
+            CheckIn = new DateTimeOffset(2026, 5, 1, 9, 0, 0, TimeSpan.Zero),
             CheckOut = null
         };
 
@@ -67,7 +67,7 @@ public sealed class AttendanceServiceTests
         subscriptionRepository
             .Setup(repository => repository.HasActiveSubscriptionAtAsync(
                 It.Is<Id>(id => id.Value == dto.MemberId),
-                DateOnly.FromDateTime(dto.CheckIn),
+                DateOnly.FromDateTime(dto.CheckIn.DateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
@@ -82,8 +82,8 @@ public sealed class AttendanceServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Attendance.Member.NoActiveSubscription.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == ServiceErrors.Attendance.Member.NoActiveSubscription.Code);
 
         attendanceRepository.Verify(repository => repository.Add(It.IsAny<Attendance>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -102,7 +102,7 @@ public sealed class AttendanceServiceTests
         var dto = new CreateAttendanceDto
         {
             MemberId = 7,
-            CheckIn = new DateTime(2026, 6, 1, 9, 0, 0, DateTimeKind.Utc),
+            CheckIn = new DateTimeOffset(2026, 6, 1, 9, 0, 0, TimeSpan.Zero),
             CheckOut = null
         };
 
@@ -115,7 +115,7 @@ public sealed class AttendanceServiceTests
         subscriptionRepository
             .Setup(repository => repository.HasActiveSubscriptionAtAsync(
                 It.Is<Id>(id => id.Value == dto.MemberId),
-                DateOnly.FromDateTime(dto.CheckIn),
+                DateOnly.FromDateTime(dto.CheckIn.DateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
@@ -130,8 +130,8 @@ public sealed class AttendanceServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Attendance.Member.OpenAttendanceAlreadyExists.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Attendance.Member.OpenAttendanceAlreadyExists.Code);
 
         attendanceRepository.Verify(repository => repository.Add(It.IsAny<Attendance>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -150,8 +150,8 @@ public sealed class AttendanceServiceTests
         var dto = new CreateAttendanceDto
         {
             MemberId = 3,
-            CheckIn = new DateTime(2026, 7, 1, 9, 0, 0, DateTimeKind.Utc),
-            CheckOut = new DateTime(2026, 7, 1, 10, 0, 0, DateTimeKind.Utc)
+            CheckIn = new DateTimeOffset(2026, 7, 1, 9, 0, 0, TimeSpan.Zero),
+            CheckOut = new DateTimeOffset(2026, 7, 1, 10, 0, 0, TimeSpan.Zero)
         };
 
         memberRepository
@@ -163,7 +163,7 @@ public sealed class AttendanceServiceTests
         subscriptionRepository
             .Setup(repository => repository.HasActiveSubscriptionAtAsync(
                 It.Is<Id>(id => id.Value == dto.MemberId),
-                DateOnly.FromDateTime(dto.CheckIn),
+                DateOnly.FromDateTime(dto.CheckIn.DateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
@@ -217,7 +217,8 @@ public sealed class AttendanceServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        attendanceRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        attendanceRepository.Verify(
+            repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -286,7 +287,7 @@ public sealed class AttendanceServiceTests
         subscriptionRepository
             .Setup(repository => repository.HasActiveSubscriptionAtAsync(
                 attendance.MemberId,
-                DateOnly.FromDateTime(dto.CheckIn),
+                DateOnly.FromDateTime(dto.CheckIn.DateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
@@ -301,8 +302,8 @@ public sealed class AttendanceServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Attendance.Member.NoActiveSubscription.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == ServiceErrors.Attendance.Member.NoActiveSubscription.Code);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -342,7 +343,7 @@ public sealed class AttendanceServiceTests
         subscriptionRepository
             .Setup(repository => repository.HasActiveSubscriptionAtAsync(
                 attendance.MemberId,
-                DateOnly.FromDateTime(dto.CheckIn),
+                DateOnly.FromDateTime(dto.CheckIn.DateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
@@ -357,8 +358,8 @@ public sealed class AttendanceServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Attendance.Member.OpenAttendanceAlreadyExists.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Attendance.Member.OpenAttendanceAlreadyExists.Code);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -393,7 +394,7 @@ public sealed class AttendanceServiceTests
         subscriptionRepository
             .Setup(repository => repository.HasActiveSubscriptionAtAsync(
                 attendance.MemberId,
-                DateOnly.FromDateTime(dto.CheckIn),
+                DateOnly.FromDateTime(dto.CheckIn.DateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 

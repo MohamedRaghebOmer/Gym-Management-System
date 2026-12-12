@@ -15,17 +15,16 @@ namespace GYM.UnitTests.ApplicationTests.ServicesTests;
 
 public sealed class RefreshTokenServiceTests
 {
-    private readonly Mock<IRefreshTokenRepository> _repoMock = new();
-    private readonly Mock<IUserRepository> _userRepoMock = new();
-    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<ILogger<RefreshTokenService>> _loggerMock = new();
-
-    private readonly RefreshTokenService _sut;
-
     private static readonly Id UserId = Id.FromDatabase(5);
 
     // Fixed future expiry — always in the future relative to test execution
     private static readonly DateTime FutureExpiry = new(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    private readonly Mock<ILogger<RefreshTokenService>> _loggerMock = new();
+    private readonly Mock<IRefreshTokenRepository> _repoMock = new();
+
+    private readonly RefreshTokenService _sut;
+    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
+    private readonly Mock<IUserRepository> _userRepoMock = new();
 
     public RefreshTokenServiceTests()
     {
@@ -34,6 +33,16 @@ public sealed class RefreshTokenServiceTests
             _userRepoMock.Object,
             _unitOfWorkMock.Object,
             _loggerMock.Object);
+    }
+
+    private static CreateRefreshTokenDto CreateValidDto()
+    {
+        return new CreateRefreshTokenDto
+        {
+            UserId = UserId.Value,
+            TokenHash = "  valid-refresh-token-value  ",
+            ExpiresAt = FutureExpiry
+        };
     }
 
     #region CreateAsync
@@ -71,7 +80,7 @@ public sealed class RefreshTokenServiceTests
             .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == UserId), cancellationToken))
             .ReturnsAsync(false);
         _repoMock
-            .Setup(x => x.ExistsByTokenAsync(dto.Token, cancellationToken))
+            .Setup(x => x.ExistsByTokenHashAsync(dto.TokenHash, cancellationToken))
             .ReturnsAsync(false);
 
         // Act
@@ -98,7 +107,7 @@ public sealed class RefreshTokenServiceTests
             .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == UserId), cancellationToken))
             .ReturnsAsync(true);
         _repoMock
-            .Setup(x => x.ExistsByTokenAsync(dto.Token.Trim(), cancellationToken))
+            .Setup(x => x.ExistsByTokenHashAsync(dto.TokenHash.Trim(), cancellationToken))
             .ReturnsAsync(true);
 
         // Act
@@ -120,12 +129,12 @@ public sealed class RefreshTokenServiceTests
         // Arrange — empty token passes the outer uniqueness check (skipped for whitespace),
         //           but domain validation rejects it
         var cancellationToken = new CancellationTokenSource().Token;
-        var dto = CreateValidDto() with { Token = "  " };
+        var dto = CreateValidDto() with { TokenHash = "  " };
 
         _userRepoMock
             .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == UserId), cancellationToken))
             .ReturnsAsync(true);
-        // ExistsByTokenAsync is NOT called because the trimmed token is whitespace-only
+        // ExistsByTokenHashAsync is NOT called because the trimmed token is whitespace-only
 
         // Act
         var result = await _sut.CreateAsync(dto, cancellationToken);
@@ -134,7 +143,7 @@ public sealed class RefreshTokenServiceTests
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
         validationErrors.Errors.Should().ContainSingle()
-            .Which.Should().Be(DomainErrors.Entities.RefreshToken.Token.Empty);
+            .Which.Should().Be(DomainErrors.Entities.RefreshToken.TokenHash.Empty);
 
         _repoMock.Verify(x => x.Add(It.IsAny<RefreshToken>()), Times.Never);
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -151,7 +160,7 @@ public sealed class RefreshTokenServiceTests
             .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == UserId), cancellationToken))
             .ReturnsAsync(true);
         _repoMock
-            .Setup(x => x.ExistsByTokenAsync(dto.Token.Trim(), cancellationToken))
+            .Setup(x => x.ExistsByTokenHashAsync(dto.TokenHash.Trim(), cancellationToken))
             .ReturnsAsync(false);
         _unitOfWorkMock
             .Setup(x => x.SaveChangesAsync(cancellationToken))
@@ -180,7 +189,7 @@ public sealed class RefreshTokenServiceTests
             .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == UserId), cancellationToken))
             .ReturnsAsync(true);
         _repoMock
-            .Setup(x => x.ExistsByTokenAsync(dto.Token.Trim(), cancellationToken))
+            .Setup(x => x.ExistsByTokenHashAsync(dto.TokenHash.Trim(), cancellationToken))
             .ReturnsAsync(false);
 
         // Act
@@ -191,7 +200,7 @@ public sealed class RefreshTokenServiceTests
             x => x.ExistsAsync(It.IsAny<Id>(), cancellationToken),
             Times.Once);
         _repoMock.Verify(
-            x => x.ExistsByTokenAsync(It.IsAny<string>(), cancellationToken),
+            x => x.ExistsByTokenHashAsync(It.IsAny<string>(), cancellationToken),
             Times.Once);
         _unitOfWorkMock.Verify(
             x => x.SaveChangesAsync(cancellationToken),
@@ -199,11 +208,4 @@ public sealed class RefreshTokenServiceTests
     }
 
     #endregion
-
-    private static CreateRefreshTokenDto CreateValidDto() => new()
-    {
-        UserId = UserId.Value,
-        Token = "  valid-refresh-token-value  ",
-        ExpiresAt = FutureExpiry
-    };
 }

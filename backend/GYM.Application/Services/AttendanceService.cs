@@ -15,11 +15,11 @@ public sealed class AttendanceService :
     ServiceBase<Attendance, AttendanceResponseDto, CreateAttendanceDto, AttendanceUpdateDto>,
     IAttendanceService
 {
-    private readonly IAttendanceRepository _repo;
+    private readonly ILogger<AttendanceService> _logger;
     private readonly IMemberRepository _memberRepo;
+    private readonly IAttendanceRepository _repo;
     private readonly ISubscriptionRepository _subscriptionRepo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<AttendanceService> _logger;
 
     public AttendanceService(
         IAttendanceRepository repo,
@@ -56,7 +56,7 @@ public sealed class AttendanceService :
 
                 var hasActiveSubscription = await _subscriptionRepo.HasActiveSubscriptionAtAsync(
                     memberIdResult.Value,
-                    DateOnly.FromDateTime(dto.CheckIn),
+                    DateOnly.FromDateTime(dto.CheckIn.DateTime),
                     cancellationToken);
 
                 if (!hasActiveSubscription)
@@ -124,7 +124,7 @@ public sealed class AttendanceService :
 
             var hasActiveSubscription = await _subscriptionRepo.HasActiveSubscriptionAtAsync(
                 attendance.MemberId,
-                DateOnly.FromDateTime(dto.CheckIn),
+                DateOnly.FromDateTime(dto.CheckIn.DateTime),
                 cancellationToken);
 
             if (!hasActiveSubscription)
@@ -157,7 +157,8 @@ public sealed class AttendanceService :
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unexpected error occurred while updating attendance record {AttendanceId}.", attendanceId);
+            _logger.LogError(ex, "An unexpected error occurred while updating attendance record {AttendanceId}.",
+                attendanceId);
             return Result.Failure(ServiceErrors.Common.Unexpected);
         }
     }

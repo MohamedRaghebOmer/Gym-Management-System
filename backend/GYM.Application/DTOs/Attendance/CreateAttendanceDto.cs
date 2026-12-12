@@ -1,5 +1,5 @@
-using GYM.Application.Abstractions;
 using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions;
 
 namespace GYM.Application.DTOs.Attendance;
 
@@ -11,8 +11,8 @@ public sealed record CreateAttendanceDto : ICreateDto
 
     [Required]
     [DataType(DataType.DateTime, ErrorMessage = "CheckIn must be a valid date time.")]
-    public required DateTime CheckIn { get; init; }
+    public required DateTimeOffset CheckIn { get; init; }
 
     [DataType(DataType.DateTime, ErrorMessage = "CheckOut must be a valid date time.")]
-    public DateTime? CheckOut { get; init; }
+    public DateTimeOffset? CheckOut { get; init; }
 }

@@ -1,6 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using GYM.Application.Abstractions;
 using GYM.Domain.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace GYM.Application.DTOs.Payment;
 
@@ -11,7 +11,8 @@ public sealed record CreatePaymentDto : ICreateDto
     public required int SubscriptionId { get; init; }
 
     [Required]
-    [Range(typeof(decimal), "0.01", "79228162514264337593543950335", ErrorMessage = "Amount must be greater than zero.")]
+    [Range(typeof(decimal), "0.01", "79228162514264337593543950335",
+        ErrorMessage = "Amount must be greater than zero.")]
     public required decimal Amount { get; init; }
 
     [Required]
@@ -20,7 +21,7 @@ public sealed record CreatePaymentDto : ICreateDto
 
     [Required]
     [DataType(DataType.DateTime, ErrorMessage = "PaymentDate must be a valid date time.")]
-    public required DateTime PaymentDate { get; init; }
+    public required DateTimeOffset PaymentDate { get; init; }
 
     [MaxLength(Domain.Entities.Payment.Constants.NotesMaxLength, ErrorMessage = "Notes are too long.")]
     public string? Notes { get; init; }

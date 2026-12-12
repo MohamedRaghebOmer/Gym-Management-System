@@ -8,19 +8,6 @@ namespace GYM.Domain.Entities;
 
 public sealed class Person : Entity
 {
-    public static class Constants
-    {
-        public const int FullNameMaxLength = 100;
-        public const int FullNameMinLength = 2;
-
-        public const int PhoneMaxLength = Phone.MaxLength;
-        public const int PhoneMinLength = Phone.MinLength;
-
-        public const int EmailMaxLength = Email.MaxLength;
-        public const int MaxAge = DateOfBirth.MaxAge;
-        public const int AddressMaxLength = 200;
-    }
-
     private Person(
         Id gymId,
         string fullName,
@@ -37,10 +24,12 @@ public sealed class Person : Entity
         DateOfBirth = dateOfBirth;
         Gender = gender;
         Address = address;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Person() { } // For EF Core
+    private Person()
+    {
+    } // For EF Core
 
 
     public Id GymId { get; private set; } = default!;
@@ -50,8 +39,8 @@ public sealed class Person : Entity
     public DateOfBirth? DateOfBirth { get; private set; }
     public Gender Gender { get; private set; }
     public string? Address { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Trainer? Trainer { get; private set; }
     public Member? Member { get; private set; }
@@ -96,7 +85,7 @@ public sealed class Person : Entity
         DateOfBirth = dateOfBirth;
         Gender = gender;
         Address = address;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }
@@ -120,14 +109,25 @@ public sealed class Person : Entity
 
         // ====================== Address ======================
         if (!string.IsNullOrWhiteSpace(address))
-        {
             if (address.Length > Constants.AddressMaxLength)
                 errors.Add(DomainErrors.Entities.Person.Address.TooLong);
-        }
 
         if (errors.Count > 0)
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int FullNameMaxLength = 100;
+        public const int FullNameMinLength = 2;
+
+        public const int PhoneMaxLength = Phone.MaxLength;
+        public const int PhoneMinLength = Phone.MinLength;
+
+        public const int EmailMaxLength = Email.MaxLength;
+        public const int MaxAge = DateOfBirth.MaxAge;
+        public const int AddressMaxLength = 200;
     }
 }

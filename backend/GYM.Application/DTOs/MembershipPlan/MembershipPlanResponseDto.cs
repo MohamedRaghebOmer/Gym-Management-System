@@ -10,21 +10,21 @@ public sealed record MembershipPlanResponseDto(
     decimal Price,
     string? Description,
     bool IsActive,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt)
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt)
     : IResponseDto<Domain.Entities.MembershipPlan, MembershipPlanResponseDto>
 {
     public static MembershipPlanResponseDto FromEntity(Domain.Entities.MembershipPlan entity)
     {
         return new MembershipPlanResponseDto(
-            Id: entity.Id.Value,
-            GymId: entity.GymId.Value,
-            Name: entity.Name,
-            DurationInDays: entity.DurationInDays,
-            Price: entity.Price.Value,
-            Description: entity.Description,
-            IsActive: entity.IsActive,
-            CreatedAt: entity.CreatedAt,
-            UpdatedAt: entity.UpdatedAt);
+            entity.Id.Value,
+            entity.GymId.Value,
+            entity.Name,
+            entity.DurationInDays,
+            entity.Price.Value,
+            entity.Description,
+            entity.IsActive,
+            entity.CreatedAt,
+            entity.UpdatedAt);
     }
 }

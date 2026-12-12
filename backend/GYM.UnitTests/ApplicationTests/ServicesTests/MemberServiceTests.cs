@@ -80,8 +80,8 @@ public sealed class MemberServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Member.Person.AlreadyAssociatedWithMember.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == ServiceErrors.Member.Person.AlreadyAssociatedWithMember.Code);
 
         memberRepository.Verify(repository => repository.Add(It.IsAny<Member>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -135,8 +135,8 @@ public sealed class MemberServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Member.Trainer.AlreadyAssociatedWithMember.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Member.Trainer.AlreadyAssociatedWithMember.Code);
 
         memberRepository.Verify(repository => repository.Add(It.IsAny<Member>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -166,7 +166,8 @@ public sealed class MemberServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        memberRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        memberRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -213,8 +214,7 @@ public sealed class MemberServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Common.NotFound.Code);
+        validationErrors.Errors.Should().Contain(error => error.Code == ServiceErrors.Common.NotFound.Code);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }

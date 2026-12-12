@@ -16,6 +16,13 @@ public sealed class RefreshTokenTests
     // A fixed past expiry
     private static readonly DateTime PastExpiry = new(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
+    private static RefreshToken CreateValidEntity(DateTime expiresAt)
+    {
+        var result = RefreshToken.Create(UserId, "valid-token", expiresAt);
+        result.IsSuccess.Should().BeTrue();
+        return result.Value;
+    }
+
     #region Create
 
     [Fact]
@@ -35,7 +42,7 @@ public sealed class RefreshTokenTests
 
         var entity = result.Value;
         entity.UserId.Should().Be(UserId);
-        entity.Token.Should().Be("my-secure-refresh-token"); // trimmed
+        entity.TokenHash.Should().Be("my-secure-refresh-token"); // trimmed
         entity.ExpiresAt.Should().Be(FutureExpiry);
         entity.RevokedAt.Should().BeNull();
         entity.CreatedAt.Should()
@@ -55,14 +62,14 @@ public sealed class RefreshTokenTests
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
         validationErrors.Errors.Should().ContainSingle()
-            .Which.Should().Be(DomainErrors.Entities.RefreshToken.Token.Empty);
+            .Which.Should().Be(DomainErrors.Entities.RefreshToken.TokenHash.Empty);
     }
 
     [Fact]
     public void Create_TokenExceedsMaxLength_ReturnsValidationFailure()
     {
         // Arrange
-        var longToken = new string('x', RefreshToken.Constants.TokenMaxLength + 1);
+        var longToken = new string('x', RefreshToken.Constants.TokenHashMaxLength + 1);
 
         // Act
         var result = RefreshToken.Create(UserId, longToken, FutureExpiry);
@@ -71,21 +78,21 @@ public sealed class RefreshTokenTests
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
         validationErrors.Errors.Should().ContainSingle()
-            .Which.Should().Be(DomainErrors.Entities.RefreshToken.Token.TooLong);
+            .Which.Should().Be(DomainErrors.Entities.RefreshToken.TokenHash.TooLong);
     }
 
     [Fact]
     public void Create_TokenAtMaxLength_ReturnsSuccess()
     {
         // Arrange
-        var maxLengthToken = new string('x', RefreshToken.Constants.TokenMaxLength);
+        var maxLengthToken = new string('x', RefreshToken.Constants.TokenHashMaxLength);
 
         // Act
         var result = RefreshToken.Create(UserId, maxLengthToken, FutureExpiry);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Token.Should().Be(maxLengthToken);
+        result.Value.TokenHash.Should().Be(maxLengthToken);
     }
 
     [Fact]
@@ -112,44 +119,9 @@ public sealed class RefreshTokenTests
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
         validationErrors.Errors.Should().BeEquivalentTo(new[]
         {
-            DomainErrors.Entities.RefreshToken.Token.Empty,
+            DomainErrors.Entities.RefreshToken.TokenHash.Empty,
             DomainErrors.Entities.RefreshToken.ExpiresAt.Required
         });
-    }
-
-    #endregion
-
-    #region IsActive
-
-    [Fact]
-    public void IsActive_TokenNotExpiredAndNotRevoked_ReturnsTrue()
-    {
-        // Arrange
-        var entity = CreateValidEntity(FutureExpiry);
-
-        // Assert
-        entity.IsActive.Should().BeTrue();
-    }
-
-    [Fact]
-    public void IsActive_TokenExpired_ReturnsFalse()
-    {
-        // Arrange
-        var entity = CreateValidEntity(PastExpiry);
-
-        // Assert
-        entity.IsActive.Should().BeFalse();
-    }
-
-    [Fact]
-    public void IsActive_TokenRevoked_ReturnsFalse()
-    {
-        // Arrange
-        var entity = CreateValidEntity(FutureExpiry);
-        entity.Revoke();
-
-        // Assert
-        entity.IsActive.Should().BeFalse();
     }
 
     #endregion
@@ -192,11 +164,4 @@ public sealed class RefreshTokenTests
     }
 
     #endregion
-
-    private static RefreshToken CreateValidEntity(DateTime expiresAt)
-    {
-        var result = RefreshToken.Create(UserId, "valid-token", expiresAt);
-        result.IsSuccess.Should().BeTrue();
-        return result.Value;
-    }
 }

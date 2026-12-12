@@ -34,8 +34,8 @@ public sealed class AttendanceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Attendance.CheckIn.Required.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Attendance.CheckIn.Required.Code);
     }
 
     [Fact]
@@ -50,8 +50,8 @@ public sealed class AttendanceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Attendance.CheckOut.MustBeGreaterThanCheckIn.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == DomainErrors.Entities.Attendance.CheckOut.MustBeGreaterThanCheckIn.Code);
     }
 
     [Fact]
@@ -88,8 +88,8 @@ public sealed class AttendanceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Attendance.CheckOut.MustBeGreaterThanCheckIn.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == DomainErrors.Entities.Attendance.CheckOut.MustBeGreaterThanCheckIn.Code);
 
         attendance.CheckIn.Should().Be(originalCheckIn);
         attendance.CheckOut.Should().Be(originalCheckOut);

@@ -1,5 +1,5 @@
-using GYM.Application.Abstractions;
 using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions;
 
 namespace GYM.Application.DTOs.WorkoutPlanExercise;
 
@@ -18,8 +18,7 @@ public sealed record WorkoutPlanExerciseUpdateDto : IUpdateDto
     [Range(0, short.MaxValue, ErrorMessage = "RestSeconds must be greater than or equal to zero.")]
     public short? RestSeconds { get; init; }
 
-    [Required]
-    public required byte DisplayOrder { get; init; }
+    [Required] public required byte DisplayOrder { get; init; }
 
     [MaxLength(Domain.Entities.WorkoutPlanExercise.Constants.NotesMaxLength, ErrorMessage = "Notes is too long.")]
     public string? Notes { get; init; }

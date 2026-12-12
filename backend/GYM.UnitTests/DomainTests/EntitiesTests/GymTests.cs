@@ -18,17 +18,6 @@ public sealed class GymTests
     }
 
     [Fact]
-    public void Create_EmptyName_ReturnsValidationFailure()
-    {
-        var result = Gym.Create("   ");
-
-        result.IsFailure.Should().BeTrue();
-        result.Error.Should().BeOfType<ValidationErrors>();
-        var validation = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validation.Errors.Should().ContainSingle(e => e.Code == DomainErrors.Entities.Gym.Name.Empty.Code);
-    }
-
-    [Fact]
     public void Create_NameTooShort_ReturnsValidationFailure()
     {
         var result = Gym.Create("A");

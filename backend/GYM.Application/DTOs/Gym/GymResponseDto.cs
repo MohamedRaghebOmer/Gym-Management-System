@@ -4,15 +4,15 @@ namespace GYM.Application.DTOs.Gym;
 
 public sealed record GymResponseDto(
     int Id,
-    string Name,
-    DateTime CreatedAt)
+    string? Name,
+    DateTimeOffset CreatedAt)
     : IResponseDto<Domain.Entities.Gym, GymResponseDto>
 {
     public static GymResponseDto FromEntity(Domain.Entities.Gym entity)
     {
         return new GymResponseDto(
-            Id: entity.Id.Value,
-            Name: entity.Name,
-            CreatedAt: entity.CreatedAt);
+            entity.Id.Value,
+            entity.Name,
+            entity.CreatedAt);
     }
 }

@@ -48,8 +48,8 @@ public sealed class MemberTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Member.JoinDate.InTheFuture.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Member.JoinDate.InTheFuture.Code);
     }
 
     [Fact]
@@ -65,8 +65,8 @@ public sealed class MemberTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Member.EmergencyContactPhone.TooLong.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == DomainErrors.Entities.Member.EmergencyContactPhone.TooLong.Code);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class MemberTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Member.Notes.TooLong.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Member.Notes.TooLong.Code);
     }
 }

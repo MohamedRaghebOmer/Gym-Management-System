@@ -13,15 +13,21 @@ internal static class ServiceCollectionExtensions
         services
             .AddApplication()
             .AddInfrastructure()
-            .AddApiAuthentication(configuration)
+            .AddApiAuthentication()
             .AddApiAuthorization()
+            .AddApiVersioning()
+            .AddJwt()
             .AddApiDatabase(configuration)
             .AddApiCors()
             .AddApiRateLimiting()
             .AddApiOpenApi()
+            .AddValidation()
             .AddResponseCompression()
             .AddProblemDetails()
             .AddHealthChecks();
+
+        // Add TimeProvider as a singleton service to provide the current time.
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

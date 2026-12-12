@@ -15,7 +15,7 @@ public sealed class RoleTests
         var role = result.Value;
         role.Name.Should().Be("Administrator");
         role.Description.Should().Be("Has full access");
-        role.CreatedAt.Should().BeCloseTo(System.DateTime.UtcNow, TimeSpan.FromSeconds(1));
+        role.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
     }
 
     [Fact]

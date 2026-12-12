@@ -53,7 +53,8 @@ public sealed class MembershipPlanTests
 
         result.IsFailure.Should().BeTrue();
         var validation = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validation.Errors.Should().ContainSingle(e => e.Code == DomainErrors.Entities.MembershipPlan.DurationInDays.LessThanOrEqualToZero.Code);
+        validation.Errors.Should().ContainSingle(e =>
+            e.Code == DomainErrors.Entities.MembershipPlan.DurationInDays.LessThanOrEqualToZero.Code);
     }
 
     [Fact]
@@ -93,7 +94,8 @@ public sealed class MembershipPlanTests
         var originalDuration = plan.DurationInDays;
         var originalPrice = plan.Price;
 
-        var result = plan.Update("", 0, Money.Create(120m).Value, new string('a', MembershipPlan.Constants.DescriptionMaxLength + 1), true);
+        var result = plan.Update("", 0, Money.Create(120m).Value,
+            new string('a', MembershipPlan.Constants.DescriptionMaxLength + 1), true);
 
         result.IsFailure.Should().BeTrue();
         plan.Name.Should().Be(originalName);

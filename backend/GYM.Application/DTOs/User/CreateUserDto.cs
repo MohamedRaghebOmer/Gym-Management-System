@@ -1,12 +1,11 @@
-using GYM.Application.Abstractions;
 using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions;
 
 namespace GYM.Application.DTOs.User;
 
 public sealed record CreateUserDto : ICreateDto
 {
-    [Required]
-    public required int PersonId { get; init; }
+    [Required] public required int PersonId { get; init; }
 
     [Required]
     [MinLength(Domain.Entities.User.Constants.UsernameMinLength, ErrorMessage = "Username is too short.")]
@@ -17,6 +16,5 @@ public sealed record CreateUserDto : ICreateDto
     [MinLength(6, ErrorMessage = "Password is too short.")]
     public required string Password { get; init; }
 
-    [Required]
-    public required int RoleId { get; init; }
+    [Required] public required int RoleId { get; init; }
 }

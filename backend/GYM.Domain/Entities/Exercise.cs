@@ -7,15 +7,6 @@ namespace GYM.Domain.Entities;
 
 public sealed class Exercise : Entity
 {
-    public static class Constants
-    {
-        public const int NameMaxLength = 150;
-        public const int MuscleGroupMaxLength = 100;
-        public const int DescriptionMaxLength = 500;
-        public const int InstructionsMaxLength = 2000;
-        public const int VideoUrlMaxLength = 500;
-    }
-
     private Exercise(
         Id gymId,
         string name,
@@ -34,7 +25,9 @@ public sealed class Exercise : Entity
         CreatedAt = DateTime.UtcNow;
     }
 
-    private Exercise() { } // For EF Core
+    private Exercise()
+    {
+    } // For EF Core
 
     public Id GymId { get; private set; } = default!;
     public string Name { get; private set; } = null!;
@@ -148,6 +141,15 @@ public sealed class Exercise : Entity
             return false;
 
         return uri.Scheme == Uri.UriSchemeHttp
-            || uri.Scheme == Uri.UriSchemeHttps;
+               || uri.Scheme == Uri.UriSchemeHttps;
+    }
+
+    public static class Constants
+    {
+        public const int NameMaxLength = 150;
+        public const int MuscleGroupMaxLength = 100;
+        public const int DescriptionMaxLength = 500;
+        public const int InstructionsMaxLength = 2000;
+        public const int VideoUrlMaxLength = 500;
     }
 }

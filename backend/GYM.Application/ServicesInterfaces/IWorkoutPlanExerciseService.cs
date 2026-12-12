@@ -5,6 +5,7 @@ using GYM.Domain.Entities;
 namespace GYM.Application.ServicesInterfaces;
 
 public interface IWorkoutPlanExerciseService
-    : IService<WorkoutPlanExercise, WorkoutPlanExerciseResponseDto, CreateWorkoutPlanExerciseDto, WorkoutPlanExerciseUpdateDto>
+    : IService<WorkoutPlanExercise, WorkoutPlanExerciseResponseDto, CreateWorkoutPlanExerciseDto,
+        WorkoutPlanExerciseUpdateDto>
 {
 }

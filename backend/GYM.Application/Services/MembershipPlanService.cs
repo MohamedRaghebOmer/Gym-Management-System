@@ -15,10 +15,10 @@ public sealed class MembershipPlanService :
     ServiceBase<MembershipPlan, MembershipPlanResponseDto, CreateMembershipPlanDto, MembershipPlanUpdateDto>,
     IMembershipPlanService
 {
-    private readonly IMembershipPlanRepository _repo;
     private readonly IGymRepository _gymRepo;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<MembershipPlanService> _logger;
+    private readonly IMembershipPlanRepository _repo;
+    private readonly IUnitOfWork _unitOfWork;
 
     public MembershipPlanService(
         IMembershipPlanRepository repo,
@@ -142,7 +142,8 @@ public sealed class MembershipPlanService :
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unexpected error occurred while updating membership plan {MembershipPlanId}.", membershipPlanId);
+            _logger.LogError(ex, "An unexpected error occurred while updating membership plan {MembershipPlanId}.",
+                membershipPlanId);
             return Result.Failure(ServiceErrors.Common.Unexpected);
         }
     }

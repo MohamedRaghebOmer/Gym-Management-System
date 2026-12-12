@@ -13,6 +13,25 @@ public sealed class WorkoutPlanTests
     private static readonly DateOnly StartDate = new(2026, 11, 7);
     private static readonly DateOnly EndDate = new(2026, 12, 7);
 
+    #region Helpers
+
+    private static WorkoutPlan CreateValidWorkoutPlan()
+    {
+        var result = WorkoutPlan.Create(
+            MemberId,
+            TrainerId,
+            "Strength Program",
+            "Build strength and endurance.",
+            StartDate,
+            EndDate);
+
+        result.IsFailure.Should().BeFalse();
+
+        return result.Value;
+    }
+
+    #endregion
+
     #region Create
 
     [Fact]
@@ -299,25 +318,6 @@ public sealed class WorkoutPlanTests
 
         workoutPlan.EndDate.Should().BeNull();
         workoutPlan.Description.Should().BeNull();
-    }
-
-    #endregion
-
-    #region Helpers
-
-    private static WorkoutPlan CreateValidWorkoutPlan()
-    {
-        var result = WorkoutPlan.Create(
-            MemberId,
-            TrainerId,
-            "Strength Program",
-            "Build strength and endurance.",
-            StartDate,
-            EndDate);
-
-        result.IsFailure.Should().BeFalse();
-
-        return result.Value;
     }
 
     #endregion

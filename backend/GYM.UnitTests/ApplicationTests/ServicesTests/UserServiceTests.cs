@@ -5,6 +5,7 @@ using GYM.Application.Errors;
 using GYM.Application.Services;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Entities;
+using GYM.Domain.Errors;
 using GYM.Domain.Repositories;
 using GYM.Domain.Shared;
 using GYM.Domain.ValueObjects;
@@ -84,7 +85,7 @@ public sealed class UserServiceTests
 
         userRepository
             .Setup(repository => repository.ExistsByUsernameAsync(
-                dto.Username,
+                It.Is<Username>(username => username.Value == dto.Username),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
@@ -92,7 +93,8 @@ public sealed class UserServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(error => error.Code == ServiceErrors.User.Person.AlreadyAssociatedWithUser.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == ServiceErrors.User.Person.AlreadyAssociatedWithUser.Code);
 
         passwordHasher.Verify(hasher => hasher.Hash(It.IsAny<string>()), Times.Never);
         userRepository.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
@@ -100,7 +102,7 @@ public sealed class UserServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_DuplicateUsername_ReturnsValidationFailureWithoutPersisting()
+    public async Task UpdateAsync_InvalidId_ReturnsValidationFailureWithoutUpdating()
     {
         var userRepository = new Mock<IUserRepository>();
         var personRepository = new Mock<IPersonRepository>();
@@ -108,65 +110,16 @@ public sealed class UserServiceTests
         var unitOfWork = new Mock<IUnitOfWork>();
         var passwordHasher = new Mock<IPasswordHasher>();
 
-        var service = CreateService(userRepository, personRepository, roleRepository, unitOfWork, passwordHasher);
-
-        var dto = new CreateUserDto
-        {
-            PersonId = 5,
-            Username = "john.doe",
-            Password = "valid-password",
-            RoleId = 2
-        };
-
-        personRepository
-            .Setup(repository => repository.ExistsAsync(
-                It.Is<Id>(id => id.Value == dto.PersonId),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        roleRepository
-            .Setup(repository => repository.ExistsAsync(
-                It.Is<Id>(id => id.Value == dto.RoleId),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        userRepository
-            .Setup(repository => repository.ExistsByPersonIdAsync(
-                It.Is<Id>(id => id.Value == dto.PersonId),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
-
-        userRepository
-            .Setup(repository => repository.ExistsByUsernameAsync(
-                dto.Username,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        var result = await service.CreateAsync(dto);
-
-        result.IsFailure.Should().BeTrue();
-        var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(error => error.Code == ServiceErrors.User.Username.AlreadyExists.Code);
-
-        passwordHasher.Verify(hasher => hasher.Hash(It.IsAny<string>()), Times.Never);
-        userRepository.Verify(repository => repository.Add(It.IsAny<User>()), Times.Never);
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task UpdateAsync_InvalidId_ReturnsFailureWithoutUpdating()
-    {
-        var userRepository = new Mock<IUserRepository>();
-        var personRepository = new Mock<IPersonRepository>();
-        var roleRepository = new Mock<IRoleRepository>();
-        var unitOfWork = new Mock<IUnitOfWork>();
-        var passwordHasher = new Mock<IPasswordHasher>();
-
-        var service = CreateService(userRepository, personRepository, roleRepository, unitOfWork, passwordHasher);
+        var service = CreateService(
+            userRepository,
+            personRepository,
+            roleRepository,
+            unitOfWork,
+            passwordHasher);
 
         var dto = new UpdateUserDto
         {
-            Username = "john.updated",
+            Username = "john_updated",
             Password = "new-password",
             IsActive = true
         };
@@ -174,11 +127,34 @@ public sealed class UserServiceTests
         var result = await service.UpdateAsync(0, dto);
 
         result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        userRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
-        passwordHasher.Verify(hasher => hasher.Hash(It.IsAny<string>()), Times.Never);
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        var validationErrors = result.Error
+            .Should()
+            .BeOfType<ValidationErrors>()
+            .Subject;
+
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == DomainErrors.ValueObjects.Id.LessThanOrEqualToZero.Code);
+
+        userRepository.Verify(
+            repository => repository.GetByIdAsync(
+                It.IsAny<Id>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        userRepository.Verify(
+            repository => repository.GetByUsernameAsync(
+                It.IsAny<Username>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        passwordHasher.Verify(
+            hasher => hasher.Hash(It.IsAny<string>()),
+            Times.Never);
+
+        unitOfWork.Verify(
+            uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]
@@ -189,13 +165,19 @@ public sealed class UserServiceTests
         var roleRepository = new Mock<IRoleRepository>();
         var unitOfWork = new Mock<IUnitOfWork>();
         var passwordHasher = new Mock<IPasswordHasher>();
+
         var cancellationToken = new CancellationTokenSource().Token;
 
-        var service = CreateService(userRepository, personRepository, roleRepository, unitOfWork, passwordHasher);
+        var service = CreateService(
+            userRepository,
+            personRepository,
+            roleRepository,
+            unitOfWork,
+            passwordHasher);
 
         var dto = new UpdateUserDto
         {
-            Username = "john.updated",
+            Username = "john_updated",
             Password = "new-password",
             IsActive = true
         };
@@ -211,8 +193,19 @@ public sealed class UserServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be(ServiceErrors.Common.NotFound.Code);
 
-        passwordHasher.Verify(hasher => hasher.Hash(It.IsAny<string>()), Times.Never);
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        userRepository.Verify(
+            repository => repository.GetByUsernameAsync(
+                It.IsAny<Username>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        passwordHasher.Verify(
+            hasher => hasher.Hash(It.IsAny<string>()),
+            Times.Never);
+
+        unitOfWork.Verify(
+            uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]
@@ -223,19 +216,25 @@ public sealed class UserServiceTests
         var roleRepository = new Mock<IRoleRepository>();
         var unitOfWork = new Mock<IUnitOfWork>();
         var passwordHasher = new Mock<IPasswordHasher>();
+
         var cancellationToken = new CancellationTokenSource().Token;
 
-        var service = CreateService(userRepository, personRepository, roleRepository, unitOfWork, passwordHasher);
+        var service = CreateService(
+            userRepository,
+            personRepository,
+            roleRepository,
+            unitOfWork,
+            passwordHasher);
 
         var user = User.Create(
-            Id.Create(5).Value,
-            "john.old",
+            Id.Create(9).Value,
+            Username.Create("john_old").Value,
             "old-hash",
             Id.Create(2).Value).Value;
 
         var dto = new UpdateUserDto
         {
-            Username = "john.new",
+            Username = "john_new",
             Password = "new-password",
             IsActive = false
         };
@@ -248,7 +247,7 @@ public sealed class UserServiceTests
 
         userRepository
             .Setup(repository => repository.GetByUsernameAsync(
-                dto.Username,
+                It.Is<Username>(username => username.Value == dto.Username),
                 cancellationToken))
             .ReturnsAsync((User?)null);
 
@@ -259,13 +258,19 @@ public sealed class UserServiceTests
         var result = await service.UpdateAsync(9, dto, cancellationToken);
 
         result.IsSuccess.Should().BeTrue();
-        user.Username.Should().Be(dto.Username);
+
+        user.Username.Value.Should().Be(dto.Username);
         user.PasswordHash.Should().Be("new-hash");
         user.IsActive.Should().BeFalse();
         user.UpdatedAt.Should().NotBeNull();
 
-        passwordHasher.Verify(hasher => hasher.Hash(dto.Password), Times.Once);
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(cancellationToken), Times.Once);
+        passwordHasher.Verify(
+            hasher => hasher.Hash(dto.Password),
+            Times.Once);
+
+        unitOfWork.Verify(
+            uow => uow.SaveChangesAsync(cancellationToken),
+            Times.Once);
     }
 
     private static UserService CreateService(

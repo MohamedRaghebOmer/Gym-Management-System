@@ -1,5 +1,5 @@
-using GYM.Application.Abstractions;
 using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions;
 
 namespace GYM.Application.DTOs.MembershipPlan;
 
@@ -21,6 +21,7 @@ public sealed record CreateMembershipPlanDto : ICreateDto
     [Range(typeof(decimal), "0.01", "79228162514264337593543950335", ErrorMessage = "Price must be greater than zero.")]
     public required decimal Price { get; init; }
 
-    [MaxLength(Domain.Entities.MembershipPlan.Constants.DescriptionMaxLength, ErrorMessage = "Description is too long.")]
+    [MaxLength(Domain.Entities.MembershipPlan.Constants.DescriptionMaxLength,
+        ErrorMessage = "Description is too long.")]
     public string? Description { get; init; }
 }

@@ -15,16 +15,15 @@ namespace GYM.UnitTests.ApplicationTests.ServicesTests;
 
 public sealed class WorkoutPlanExerciseServiceTests
 {
-    private readonly Mock<IWorkoutPlanExerciseRepository> _repoMock = new();
-    private readonly Mock<IWorkoutPlanRepository> _workoutPlanRepoMock = new();
-    private readonly Mock<IExerciseRepository> _exerciseRepoMock = new();
-    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<ILogger<WorkoutPlanExerciseService>> _loggerMock = new();
-
-    private readonly WorkoutPlanExerciseService _sut;
-
     private static readonly Id WorkoutPlanId = Id.FromDatabase(10);
     private static readonly Id ExerciseId = Id.FromDatabase(20);
+    private readonly Mock<IExerciseRepository> _exerciseRepoMock = new();
+    private readonly Mock<ILogger<WorkoutPlanExerciseService>> _loggerMock = new();
+    private readonly Mock<IWorkoutPlanExerciseRepository> _repoMock = new();
+
+    private readonly WorkoutPlanExerciseService _sut;
+    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
+    private readonly Mock<IWorkoutPlanRepository> _workoutPlanRepoMock = new();
 
     public WorkoutPlanExerciseServiceTests()
     {
@@ -34,6 +33,70 @@ public sealed class WorkoutPlanExerciseServiceTests
             _exerciseRepoMock.Object,
             _unitOfWorkMock.Object,
             _loggerMock.Object);
+    }
+
+    private void SetupExistingParentsAndDuplicate(
+        bool workoutPlanExists,
+        bool exerciseExists,
+        bool alreadyExists,
+        CancellationToken cancellationToken)
+    {
+        _workoutPlanRepoMock
+            .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == WorkoutPlanId), cancellationToken))
+            .ReturnsAsync(workoutPlanExists);
+        _exerciseRepoMock
+            .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == ExerciseId), cancellationToken))
+            .ReturnsAsync(exerciseExists);
+        _repoMock
+            .Setup(x => x.ExistsAsync(
+                It.Is<Id>(id => id == WorkoutPlanId),
+                It.Is<Id>(id => id == ExerciseId),
+                cancellationToken))
+            .ReturnsAsync(alreadyExists);
+    }
+
+    private static CreateWorkoutPlanExerciseDto CreateValidCreateDto()
+    {
+        return new CreateWorkoutPlanExerciseDto
+        {
+            WorkoutPlanId = WorkoutPlanId.Value,
+            ExerciseId = ExerciseId.Value,
+            Sets = 4,
+            Reps = 10,
+            Weight = 80.50m,
+            RestSeconds = 90,
+            DisplayOrder = 1,
+            Notes = "  Controlled tempo  "
+        };
+    }
+
+    private static WorkoutPlanExerciseUpdateDto CreateValidUpdateDto()
+    {
+        return new WorkoutPlanExerciseUpdateDto
+        {
+            Sets = 5,
+            Reps = 8,
+            Weight = 95.00m,
+            RestSeconds = 120,
+            DisplayOrder = 2,
+            Notes = "  Updated notes  "
+        };
+    }
+
+    private static WorkoutPlanExercise CreateValidEntity()
+    {
+        var result = WorkoutPlanExercise.Create(
+            WorkoutPlanId,
+            ExerciseId,
+            3,
+            12,
+            60m,
+            60,
+            1,
+            "Initial notes");
+
+        result.IsSuccess.Should().BeTrue();
+        return result.Value;
     }
 
     #region CreateAsync
@@ -55,8 +118,8 @@ public sealed class WorkoutPlanExerciseServiceTests
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
         validationErrors.Errors.Should().HaveCount(2);
-        validationErrors.Errors.Should().AllSatisfy(
-            e => e.Should().Be(DomainErrors.ValueObjects.Id.LessThanOrEqualToZero));
+        validationErrors.Errors.Should()
+            .AllSatisfy(e => e.Should().Be(DomainErrors.ValueObjects.Id.LessThanOrEqualToZero));
 
         _workoutPlanRepoMock.Verify(
             x => x.ExistsAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()),
@@ -142,9 +205,9 @@ public sealed class WorkoutPlanExerciseServiceTests
         var dto = CreateValidCreateDto();
 
         SetupExistingParentsAndDuplicate(
-            workoutPlanExists: true,
-            exerciseExists: true,
-            alreadyExists: true,
+            true,
+            true,
+            true,
             cancellationToken);
 
         // Act
@@ -172,9 +235,9 @@ public sealed class WorkoutPlanExerciseServiceTests
         };
 
         SetupExistingParentsAndDuplicate(
-            workoutPlanExists: true,
-            exerciseExists: true,
-            alreadyExists: false,
+            true,
+            true,
+            false,
             cancellationToken);
 
         // Act
@@ -201,9 +264,9 @@ public sealed class WorkoutPlanExerciseServiceTests
         var dto = CreateValidCreateDto();
 
         SetupExistingParentsAndDuplicate(
-            workoutPlanExists: true,
-            exerciseExists: true,
-            alreadyExists: false,
+            true,
+            true,
+            false,
             cancellationToken);
 
         _unitOfWorkMock
@@ -390,62 +453,4 @@ public sealed class WorkoutPlanExerciseServiceTests
     }
 
     #endregion
-
-    private void SetupExistingParentsAndDuplicate(
-        bool workoutPlanExists,
-        bool exerciseExists,
-        bool alreadyExists,
-        CancellationToken cancellationToken)
-    {
-        _workoutPlanRepoMock
-            .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == WorkoutPlanId), cancellationToken))
-            .ReturnsAsync(workoutPlanExists);
-        _exerciseRepoMock
-            .Setup(x => x.ExistsAsync(It.Is<Id>(id => id == ExerciseId), cancellationToken))
-            .ReturnsAsync(exerciseExists);
-        _repoMock
-            .Setup(x => x.ExistsAsync(
-                It.Is<Id>(id => id == WorkoutPlanId),
-                It.Is<Id>(id => id == ExerciseId),
-                cancellationToken))
-            .ReturnsAsync(alreadyExists);
-    }
-
-    private static CreateWorkoutPlanExerciseDto CreateValidCreateDto() => new()
-    {
-        WorkoutPlanId = WorkoutPlanId.Value,
-        ExerciseId = ExerciseId.Value,
-        Sets = 4,
-        Reps = 10,
-        Weight = 80.50m,
-        RestSeconds = 90,
-        DisplayOrder = 1,
-        Notes = "  Controlled tempo  "
-    };
-
-    private static WorkoutPlanExerciseUpdateDto CreateValidUpdateDto() => new()
-    {
-        Sets = 5,
-        Reps = 8,
-        Weight = 95.00m,
-        RestSeconds = 120,
-        DisplayOrder = 2,
-        Notes = "  Updated notes  "
-    };
-
-    private static WorkoutPlanExercise CreateValidEntity()
-    {
-        var result = WorkoutPlanExercise.Create(
-            WorkoutPlanId,
-            ExerciseId,
-            sets: 3,
-            reps: 12,
-            weight: 60m,
-            restSeconds: 60,
-            displayOrder: 1,
-            notes: "Initial notes");
-
-        result.IsSuccess.Should().BeTrue();
-        return result.Value;
-    }
 }

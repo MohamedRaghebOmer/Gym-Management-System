@@ -89,8 +89,8 @@ public sealed class SubscriptionServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
 
         subscriptionRepository.Verify(repository => repository.Add(It.IsAny<Subscription>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -187,7 +187,8 @@ public sealed class SubscriptionServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        subscriptionRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        subscriptionRepository.Verify(
+            repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -241,8 +242,8 @@ public sealed class SubscriptionServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }

@@ -11,11 +11,12 @@ using Microsoft.Extensions.Logging;
 
 namespace GYM.Application.Services;
 
-public sealed class WorkoutPlanService : ServiceBase<WorkoutPlan, WorkoutResponseDto, CreateWorkoutPlanDto, UpdateWorkoutPlanDto>, IWorkoutPlanService
+public sealed class WorkoutPlanService :
+    ServiceBase<WorkoutPlan, WorkoutResponseDto, CreateWorkoutPlanDto, UpdateWorkoutPlanDto>, IWorkoutPlanService
 {
+    private readonly ILogger<WorkoutPlanService> _logger;
     private readonly IWorkoutPlanRepository _repo;
     private readonly IUnitOfWork _unitOfwork;
-    private readonly ILogger<WorkoutPlanService> _logger;
 
     public WorkoutPlanService(
         IWorkoutPlanRepository repo,
@@ -58,13 +59,9 @@ public sealed class WorkoutPlanService : ServiceBase<WorkoutPlan, WorkoutRespons
             if (workoutPlanResult.IsFailure)
             {
                 if (workoutPlanResult.Error is ValidationErrors ve)
-                {
                     errors.AddRange(ve.Errors);
-                }
                 else
-                {
                     errors.Add(workoutPlanResult.Error);
-                }
             }
 
             if (errors.Count > 0)
