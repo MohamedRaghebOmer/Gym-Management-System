@@ -24,6 +24,7 @@ internal static class ServiceCollectionExtensions
             .AddValidation()
             .AddResponseCompression()
             .AddProblemDetails()
+            .AddSwaggerDocumentation()
             .AddHealthChecks();
 
         // Add TimeProvider as a singleton service to provide the current time.

@@ -23,7 +23,17 @@ internal static class WebApplicationExtensions
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
-            app.UseSwaggerUI();
+
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "GYM API V1");
+                options.RoutePrefix = "swagger";
+                options.DocumentTitle = "GYM API Documentation";
+                options.DisplayRequestDuration();
+                options.EnableDeepLinking();
+                options.EnableFilter();
+                options.ShowExtensions();
+            });
         }
 
         return app;
