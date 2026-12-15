@@ -23,6 +23,13 @@ public sealed class WorkoutPlanConfiguration : IEntityTypeConfiguration<WorkoutP
 
     private static void ConfigureProperties(EntityTypeBuilder<WorkoutPlan> builder)
     {
+        builder.Property(p => p.GymId)
+            .IsRequired()
+            .HasColumnName(nameof(WorkoutPlan.GymId))
+            .HasConversion(
+                id => id.Value,
+                value => Id.FromDatabase(value));
+
         builder.Property(p => p.MemberId)
             .IsRequired()
             .HasColumnName(nameof(WorkoutPlan.MemberId))
@@ -59,6 +66,9 @@ public sealed class WorkoutPlanConfiguration : IEntityTypeConfiguration<WorkoutP
 
     private static void ConfigureIndexes(EntityTypeBuilder<WorkoutPlan> builder)
     {
+        builder.HasIndex(p => p.GymId)
+            .HasDatabaseName($"IX_{TableName}_{nameof(WorkoutPlan.GymId)}");
+
         builder.HasIndex(p => p.MemberId)
             .HasDatabaseName($"IX_{TableName}_{nameof(WorkoutPlan.MemberId)}");
 
@@ -79,14 +89,22 @@ public sealed class WorkoutPlanConfiguration : IEntityTypeConfiguration<WorkoutP
 
     private static void ConfigureForeignKeys(EntityTypeBuilder<WorkoutPlan> builder)
     {
+        builder.HasOne(p => p.Gym)
+            .WithMany(g => g.WorkoutPlans)
+            .HasForeignKey(p => p.GymId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasOne(p => p.Member)
             .WithMany(m => m.WorkoutPlans)
             .HasForeignKey(p => p.MemberId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(p => p.Trainer)
             .WithMany(t => t.WorkoutPlans)
             .HasForeignKey(p => p.TrainerId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

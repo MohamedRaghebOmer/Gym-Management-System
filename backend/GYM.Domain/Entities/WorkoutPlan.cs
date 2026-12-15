@@ -8,6 +8,7 @@ namespace GYM.Domain.Entities;
 public sealed class WorkoutPlan : Entity
 {
     private WorkoutPlan(
+        Id gymId,
         Id memberId,
         Id trainerId,
         string name,
@@ -15,6 +16,7 @@ public sealed class WorkoutPlan : Entity
         DateOnly startDate,
         DateOnly? endDate)
     {
+        GymId = gymId;
         MemberId = memberId;
         TrainerId = trainerId;
         Name = name;
@@ -29,6 +31,7 @@ public sealed class WorkoutPlan : Entity
     {
     } // For EF Core
 
+    public Id GymId { get; private set; } = default!;
     public Id MemberId { get; private set; } = default!;
     public Id TrainerId { get; private set; } = default!;
     public string Name { get; private set; } = default!;
@@ -39,11 +42,13 @@ public sealed class WorkoutPlan : Entity
     public DateTimeOffset CreatedAt { get; private init; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
+    public Gym Gym { get; private set; }
     public Member? Member { get; private set; }
     public Trainer? Trainer { get; private set; }
     public ICollection<WorkoutPlanExercise> WorkoutPlanExercises { get; private set; } = [];
 
     public static Result<WorkoutPlan> Create(
+        Id gymId,
         Id memberId,
         Id trainerId,
         string name,
@@ -59,6 +64,7 @@ public sealed class WorkoutPlan : Entity
             return Result.Failure<WorkoutPlan>(result.Error);
 
         return new WorkoutPlan(
+            gymId,
             memberId,
             trainerId,
             name,
