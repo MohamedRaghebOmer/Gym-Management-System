@@ -39,7 +39,7 @@ public sealed class Member : Entity
     public DateTimeOffset CreatedAt { get; private init; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
-    public Person? Person { get; private set; }
+    public Person Person { get; private set; }
     public Trainer? Trainer { get; private set; }
     public ICollection<Subscription> Subscriptions { get; private set; } = [];
     public ICollection<Attendance> Attendances { get; private set; } = [];

@@ -7,6 +7,7 @@ using GYM.Domain.Entities;
 using GYM.Domain.Repositories;
 using GYM.Domain.Shared;
 using GYM.Domain.ValueObjects;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Logging;
 
 namespace GYM.Application.Services;
@@ -53,19 +54,31 @@ public sealed class WorkoutPlanExerciseService
             if (exerciseIdResult.IsFailure)
                 errors.Add(exerciseIdResult.Error);
 
+            int? workoutPlanGymId = null;
             if (workoutPlanIdResult.IsSuccess)
             {
-                var workoutPlanExists =
-                    await _workoutPlanRepo.ExistsAsync(workoutPlanIdResult.Value, cancellationToken);
-                if (!workoutPlanExists)
+                var workoutPlan = 
+                    await _workoutPlanRepo.GetByIdAsync(
+                        workoutPlanIdResult.Value, 
+                        cancellationToken);
+
+                if (workoutPlan == null)
                     errors.Add(ServiceErrors.Common.NotFound);
+                else
+                    workoutPlanGymId = workoutPlan.GymId.Value;
             }
 
             if (exerciseIdResult.IsSuccess)
             {
-                var exerciseExists = await _exerciseRepo.ExistsAsync(exerciseIdResult.Value, cancellationToken);
-                if (!exerciseExists)
+                var exercise = 
+                    await _exerciseRepo.GetByIdAsync(
+                        exerciseIdResult.Value, 
+                        cancellationToken);
+
+                if (exercise == null)
                     errors.Add(ServiceErrors.Common.NotFound);
+                else if (workoutPlanGymId.HasValue && exercise.GymId.Value != workoutPlanGymId.Value)
+                    errors.Add(ServiceErrors.WorkoutPlanExercise.ExerciseNotInWorkoutPlanGym);
             }
 
             if (workoutPlanIdResult.IsSuccess && exerciseIdResult.IsSuccess)

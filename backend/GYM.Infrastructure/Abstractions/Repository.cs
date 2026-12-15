@@ -1,4 +1,5 @@
-﻿using GYM.Domain.Abstractions;
+﻿using System.Linq.Expressions;
+using GYM.Domain.Abstractions;
 using GYM.Domain.Primitives;
 using GYM.Domain.ValueObjects;
 using GYM.Infrastructure.Persistence;
@@ -25,10 +26,19 @@ public class Repository<TEntity>(GymDbContext _dbContext)
 
     public async Task<TEntity?> GetByIdAsync(
         Id id,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        params Expression<Func<TEntity, object>>[] includes)
     {
-        return await _dbContext.Set<TEntity>()
-            .FindAsync([id], cancellationToken);
+        IQueryable<TEntity> query = _dbContext.Set<TEntity>();
+
+        foreach (var include in includes)
+        {
+            query = query.Include(include);
+        }
+
+        return await query.FirstOrDefaultAsync(
+            entity => EF.Property<Id>(entity, "Id") == id,
+            cancellationToken);
     }
 
     public async Task<bool> RemoveAsync(

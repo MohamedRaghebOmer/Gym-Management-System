@@ -103,6 +103,7 @@ internal sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
         builder.HasOne(m => m.Person)
             .WithOne(p => p.Member)
             .HasForeignKey<Member>(m => m.PersonId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(m => m.Trainer)

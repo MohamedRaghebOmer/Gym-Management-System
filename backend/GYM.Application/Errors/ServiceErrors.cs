@@ -23,6 +23,10 @@ public static class ServiceErrors
                 "Trainer.Person.AlreadyAssociatedWithTrainer",
                 "The person is already associated with a trainer.");
         }
+
+        public static readonly Error NotFound = new(
+            "Trainer.NotFound",
+            "The trainer was not found.");
     }
 
     public static class Member
@@ -40,6 +44,10 @@ public static class ServiceErrors
                 "Member.Trainer.AlreadyAssociatedWithMember",
                 "The trainer is already associated with a member.");
         }
+
+        public static readonly Error NotFound = new(
+            "Member.NotFound",
+            "The member was not found.");
     }
 
     public static class MembershipPlan
@@ -59,6 +67,13 @@ public static class ServiceErrors
             public static readonly Error OverlappingActiveSubscription = new(
                 "Subscription.Member.OverlappingActiveSubscription",
                 "The member already has an overlapping active subscription.");
+        }
+
+        public static class MembershipPlan
+        {
+            public static readonly Error GymMismatch = new(
+                "Subscription.MembershipPlan.GymMismatch",
+                "The membership plan does not belong to the same gym as the member.");
         }
     }
 
@@ -108,6 +123,10 @@ public static class ServiceErrors
         public static readonly Error AlreadyExists = new(
             "WorkoutPlanExercise.AlreadyExists",
             "This exercise is already added to the workout plan.");
+
+        public static readonly Error ExerciseNotInWorkoutPlanGym = new(
+            "WorkoutPlanExercise.ExerciseNotInWorkoutPlanGym",
+            "The exercise is not from the same gym as the workout plan.");
     }
 
     public static class RefreshToken
@@ -138,5 +157,23 @@ public static class ServiceErrors
         public static readonly Error ConcurrencyConflict = new(
             "AuthService.ConcurrencyConflict",
             "A concurrency conflict occurred while saving the refresh token.");
+    }
+
+    public static class WorkoutPlan
+    { 
+        public static readonly Error MemberGymMismatch = new(
+            "WorkoutPlan.MemberGymMismatch",
+            "The member is not from the same gym as the workout plan.");
+
+        public static readonly Error TrainerGymMismatch = new(
+            "WorkoutPlan.TrainerGymMismatch",
+            "The trainer is not from the same gym as the workout plan.");
+    }
+
+    public static class Gym
+    {
+        public static readonly Error NotFound = new(
+            "Gym.NotFound",
+            "The gym was not found.");
     }
 }

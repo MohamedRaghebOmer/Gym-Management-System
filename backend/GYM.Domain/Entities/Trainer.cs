@@ -33,7 +33,7 @@ public sealed class Trainer : Entity
     public DateTimeOffset CreatedAt { get; private init; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
-    public Person? Person { get; private set; }
+    public Person Person { get; private set; }
     public ICollection<Member> Members { get; private set; } = [];
     public ICollection<WorkoutPlan> WorkoutPlans { get; private set; } = [];
 

@@ -84,6 +84,7 @@ internal sealed class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
         builder.HasOne(t => t.Person)
             .WithOne(p => p.Trainer)
             .HasForeignKey<Trainer>(t => t.PersonId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

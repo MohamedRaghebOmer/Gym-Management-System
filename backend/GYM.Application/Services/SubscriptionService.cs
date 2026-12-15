@@ -57,14 +57,19 @@ public sealed class SubscriptionService :
             if (priceResult.IsFailure)
                 errors.Add(priceResult.Error);
 
+            int? memberGymId = null;
             if (memberIdResult.IsSuccess)
             {
-                var memberExists =
-                    await _memberRepo.ExistsAsync(
-                        memberIdResult.Value, cancellationToken);
+                var member =
+                    await _memberRepo.GetByIdAsync(
+                        memberIdResult.Value,
+                        cancellationToken,
+                        m => m.Person);
 
-                if (!memberExists)
+                if (member == null)
                     errors.Add(ServiceErrors.Common.NotFound);
+                else
+                    memberGymId = member.Person.GymId.Value;
 
                 var hasOverlappingActiveSubscription =
                     await _repo.HasOverlappingActiveSubscriptionAsync(
@@ -80,12 +85,14 @@ public sealed class SubscriptionService :
 
             if (membershipPlanIdResult.IsSuccess)
             {
-                var membershipPlanExists =
-                    await _membershipPlanRepo.ExistsAsync(
+                var membershipPlan =
+                    await _membershipPlanRepo.GetByIdAsync(
                         membershipPlanIdResult.Value, cancellationToken);
 
-                if (!membershipPlanExists)
+                if (membershipPlan == null)
                     errors.Add(ServiceErrors.Common.NotFound);
+                else if (memberGymId.HasValue && membershipPlan.GymId.Value != memberGymId.Value)
+                    errors.Add(ServiceErrors.Subscription.MembershipPlan.GymMismatch);
             }
 
             if (errors.Count > 0)
