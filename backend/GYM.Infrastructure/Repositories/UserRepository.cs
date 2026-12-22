@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using GYM.Domain.Entities;
 using GYM.Domain.Repositories;
 using GYM.Domain.ValueObjects;
@@ -21,25 +22,32 @@ internal sealed class UserRepository : Repository<User>, IUserRepository
         Id personId,
         CancellationToken cancellationToken = default)
     {
-        return _dbContext.Set<User>()
+        return _dbContext.Users
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.PersonId == personId, cancellationToken);
     }
 
     public Task<User?> GetByUsernameAsync(
         Username username,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        params Expression<Func<User, object>>[] includes)
     {
-        return _dbContext.Set<User>()
+        var query = _dbContext.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Username == username, cancellationToken);
+            .AsQueryable();
+
+        foreach (var include in includes) query = query.Include(include);
+
+        return query.FirstOrDefaultAsync(
+            u => u.Username == username,
+            cancellationToken);
     }
 
     public Task<bool> ExistsByPersonIdAsync(
         Id personId,
         CancellationToken cancellationToken = default)
     {
-        return _dbContext.Set<User>()
+        return _dbContext.Users
             .AnyAsync(u => u.PersonId == personId, cancellationToken);
     }
 
@@ -47,15 +55,33 @@ internal sealed class UserRepository : Repository<User>, IUserRepository
         Username username,
         CancellationToken cancellationToken = default)
     {
-        return _dbContext.Set<User>()
+        return _dbContext.Users
             .AnyAsync(u => u.Username == username, cancellationToken);
     }
 
     public Task<User?> GetByEmailAsync(
         Email email,
+        CancellationToken cancellationToken = default,
+        params Expression<Func<User, object>>[] includes)
+    {
+        var query = _dbContext.Users
+            .AsNoTracking()
+            .AsQueryable();
+
+        foreach (var include in includes) query = query.Include(include);
+
+        return query.FirstOrDefaultAsync(
+            u => u.Person.Email == email,
+            cancellationToken);
+    }
+
+    public Task<bool> UsernameExists(
+        Username username,
         CancellationToken cancellationToken = default)
     {
         return _dbContext.Users
-            .FirstOrDefaultAsync(u => u.Person.Email == email, cancellationToken);
+            .AnyAsync(
+                u => u.Username == username,
+                cancellationToken);
     }
 }

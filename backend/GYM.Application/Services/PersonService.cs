@@ -87,7 +87,7 @@ public sealed class PersonService
                 }
             }
 
-            var validateResult = Person.Validate(dto.FullName, dto.Address);
+            var validateResult = Person.Validate(dto.FullName, dto.Gender, dto.Address);
             if (validateResult.IsFailure)
             {
                 if (validateResult.Error is ValidationErrors validationErrors)
@@ -187,7 +187,7 @@ public sealed class PersonService
                 }
             }
 
-            var validateResult = Person.Validate(dto.FullName, dto.Address);
+            var validateResult = Person.Validate(dto.FullName, dto.Gender, dto.Address);
             if (validateResult.IsFailure)
             {
                 if (validateResult.Error is ValidationErrors validationErrors)

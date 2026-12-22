@@ -13,12 +13,27 @@ internal sealed class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>
     public void Configure(EntityTypeBuilder<Exercise> builder)
     {
         builder.ConfigurePrimaryKey();
-        builder.ToTable(TableName);
 
+        ConfigureCheckConstraints(builder);
         ConfigureProperties(builder);
         ConfigureIndexes(builder);
-        ConfigureCheckConstraints(builder);
         ConfigureForeignKeys(builder);
+    }
+
+    private static void ConfigureCheckConstraints(EntityTypeBuilder<Exercise> builder)
+    {
+        builder.ToTable(
+            TableName,
+            table =>
+            {
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Exercise.Name)}",
+                    $"length(btrim(\"{nameof(Exercise.Name)}\")) > 0");
+
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Exercise.MuscleGroup)}",
+                    $"length(btrim(\"{nameof(Exercise.MuscleGroup)}\")) > 0");
+            });
     }
 
     private static void ConfigureProperties(EntityTypeBuilder<Exercise> builder)
@@ -59,49 +74,26 @@ internal sealed class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>
 
         builder.Property(e => e.CreatedAt)
             .IsRequired()
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Exercise.CreatedAt));
 
         builder.Property(e => e.UpdatedAt)
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Exercise.UpdatedAt));
     }
 
     private static void ConfigureIndexes(EntityTypeBuilder<Exercise> builder)
     {
-        builder.HasIndex(e => e.GymId)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Exercise.GymId)}");
-
-        builder.HasIndex(e => e.Name)
+        // Each gym can have its own exercise names.
+        builder.HasIndex(e => new { e.GymId, e.Name })
             .IsUnique()
-            .HasDatabaseName($"UX_{TableName}_{nameof(Exercise.Name)}");
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(Exercise.GymId)}_{nameof(Exercise.Name)}");
 
-        builder.HasIndex(e => e.IsActive)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Exercise.IsActive)}");
-    }
-
-    private static void ConfigureCheckConstraints(EntityTypeBuilder<Exercise> builder)
-    {
-        builder.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Exercise.Name)}",
-                $"length(\"{nameof(Exercise.Name)}\") > 0 AND length(\"{nameof(Exercise.Name)}\") <= {Exercise.Constants.NameMaxLength}");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Exercise.MuscleGroup)}",
-                $"length(\"{nameof(Exercise.MuscleGroup)}\") > 0 AND length(\"{nameof(Exercise.MuscleGroup)}\") <= {Exercise.Constants.MuscleGroupMaxLength}");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Exercise.Description)}",
-                $"\"{nameof(Exercise.Description)}\" IS NULL OR length(\"{nameof(Exercise.Description)}\") <= {Exercise.Constants.DescriptionMaxLength}");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Exercise.Instructions)}",
-                $"\"{nameof(Exercise.Instructions)}\" IS NULL OR length(\"{nameof(Exercise.Instructions)}\") <= {Exercise.Constants.InstructionsMaxLength}");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Exercise.VideoUrl)}",
-                $"\"{nameof(Exercise.VideoUrl)}\" IS NULL OR length(\"{nameof(Exercise.VideoUrl)}\") <= {Exercise.Constants.VideoUrlMaxLength}");
-        });
+        // Optimizes retrieving active/inactive exercises within a gym.
+        builder.HasIndex(e => new { e.GymId, e.IsActive })
+            .HasDatabaseName(
+                $"IX_{TableName}_{nameof(Exercise.GymId)}_{nameof(Exercise.IsActive)}");
     }
 
     private static void ConfigureForeignKeys(EntityTypeBuilder<Exercise> builder)
@@ -109,6 +101,7 @@ internal sealed class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>
         builder.HasOne(e => e.Gym)
             .WithMany(g => g.Exercises)
             .HasForeignKey(e => e.GymId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

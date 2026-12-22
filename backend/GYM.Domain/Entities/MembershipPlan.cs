@@ -46,10 +46,16 @@ public sealed class MembershipPlan : Entity
         Money price,
         string? description)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, durationInDays, description);
+
         if (result.IsFailure)
             return Result.Failure<MembershipPlan>(result.Error);
 
@@ -63,10 +69,16 @@ public sealed class MembershipPlan : Entity
         string? description,
         bool isActive)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, durationInDays, description);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 

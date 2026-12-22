@@ -13,11 +13,30 @@ internal sealed class MembershipPlanConfiguration : IEntityTypeConfiguration<Mem
     public void Configure(EntityTypeBuilder<MembershipPlan> builder)
     {
         builder.ConfigurePrimaryKey();
-        builder.ToTable(TableName);
+
+        builder.ToTable(
+            TableName,
+            table =>
+            {
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(MembershipPlan.Name)}",
+                    $"length(btrim(\"{nameof(MembershipPlan.Name)}\")) > 0");
+
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(MembershipPlan.DurationInDays)}",
+                    $"\"{nameof(MembershipPlan.DurationInDays)}\" > 0");
+
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(MembershipPlan.Price)}",
+                    $"\"{nameof(MembershipPlan.Price)}\" > 0");
+
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(MembershipPlan.Description)}",
+                    $"\"{nameof(MembershipPlan.Description)}\" IS NULL OR length(btrim(\"{nameof(MembershipPlan.Description)}\")) > 0");
+            });
 
         ConfigureProperties(builder);
         ConfigureIndexes(builder);
-        ConfigureCheckConstraints(builder);
         ConfigureForeignKeys(builder);
     }
 
@@ -58,45 +77,26 @@ internal sealed class MembershipPlanConfiguration : IEntityTypeConfiguration<Mem
 
         builder.Property(mp => mp.CreatedAt)
             .IsRequired()
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(MembershipPlan.CreatedAt));
 
         builder.Property(mp => mp.UpdatedAt)
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(MembershipPlan.UpdatedAt));
     }
 
     private static void ConfigureIndexes(EntityTypeBuilder<MembershipPlan> builder)
     {
-        builder.HasIndex(mp => mp.GymId)
-            .HasDatabaseName($"IX_{TableName}_{nameof(MembershipPlan.GymId)}");
-
-        builder.HasIndex(mp => mp.Name)
+        // Each gym can have its own membership plan names.
+        builder.HasIndex(mp => new { mp.GymId, mp.Name })
             .IsUnique()
-            .HasDatabaseName($"UX_{TableName}_{nameof(MembershipPlan.Name)}");
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(MembershipPlan.GymId)}_{nameof(MembershipPlan.Name)}");
 
-        builder.HasIndex(mp => mp.IsActive)
-            .HasDatabaseName($"IX_{TableName}_{nameof(MembershipPlan.IsActive)}");
-    }
-
-    private static void ConfigureCheckConstraints(EntityTypeBuilder<MembershipPlan> builder)
-    {
-        builder.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(MembershipPlan.Name)}",
-                $"length(\"{nameof(MembershipPlan.Name)}\") > 0 AND length(\"{nameof(MembershipPlan.Name)}\") <= {MembershipPlan.Constants.NameMaxLength}");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(MembershipPlan.DurationInDays)}",
-                $"\"{nameof(MembershipPlan.DurationInDays)}\" > 0");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(MembershipPlan.Price)}",
-                $"\"{nameof(MembershipPlan.Price)}\" > 0");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(MembershipPlan.Description)}",
-                $"\"{nameof(MembershipPlan.Description)}\" IS NULL OR length(\"{nameof(MembershipPlan.Description)}\") <= {MembershipPlan.Constants.DescriptionMaxLength}");
-        });
+        // Optimizes retrieving active/inactive plans within a gym.
+        builder.HasIndex(mp => new { mp.GymId, mp.IsActive })
+            .HasDatabaseName(
+                $"IX_{TableName}_{nameof(MembershipPlan.GymId)}_{nameof(MembershipPlan.IsActive)}");
     }
 
     private static void ConfigureForeignKeys(EntityTypeBuilder<MembershipPlan> builder)
@@ -104,6 +104,7 @@ internal sealed class MembershipPlanConfiguration : IEntityTypeConfiguration<Mem
         builder.HasOne(mp => mp.Gym)
             .WithMany(g => g.MembershipPlans)
             .HasForeignKey(mp => mp.GymId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

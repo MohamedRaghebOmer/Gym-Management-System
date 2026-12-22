@@ -30,7 +30,7 @@ public sealed class MemberServiceTests
             TrainerId = null,
             EmergencyContactName = "Emergency Contact",
             EmergencyContactPhone = "+1111111111",
-            JoinDate = new DateTime(2025, 1, 1),
+            JoinDate = new DateOnly(2025, 1, 1),
             Notes = "Notes"
         };
 
@@ -60,7 +60,7 @@ public sealed class MemberServiceTests
             TrainerId = null,
             EmergencyContactName = "Emergency Contact",
             EmergencyContactPhone = "+1111111111",
-            JoinDate = new DateTime(2025, 1, 1),
+            JoinDate = new DateOnly(2025, 1, 1),
             Notes = "Notes"
         };
 
@@ -103,7 +103,7 @@ public sealed class MemberServiceTests
             TrainerId = 7,
             EmergencyContactName = "Emergency Contact",
             EmergencyContactPhone = "+1111111111",
-            JoinDate = new DateTime(2025, 1, 1),
+            JoinDate = new DateOnly(2025, 1, 1),
             Notes = "Notes"
         };
 
@@ -186,7 +186,7 @@ public sealed class MemberServiceTests
             null,
             "Old Contact",
             "+1234567890",
-            new DateTime(2025, 1, 1),
+            new DateOnly(2025, 1, 1),
             "Old notes").Value;
 
         var dto = new MemberUpdateDto
@@ -235,7 +235,7 @@ public sealed class MemberServiceTests
             Id.Create(7).Value,
             "Old Contact",
             "+1234567890",
-            new DateTime(2025, 1, 1),
+            new DateOnly(2025, 1, 1),
             "Old notes").Value;
 
         var joinDate = member.JoinDate;

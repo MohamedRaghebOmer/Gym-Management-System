@@ -11,4 +11,11 @@ public sealed record ValidationErrors : Error
     }
 
     public Error[] Errors { get; }
+
+    public Dictionary<string, string[]> ToDictionary()
+    {
+        return Errors.ToDictionary(
+            e => e.Code,
+            e => new[] { e.Message });
+    }
 }

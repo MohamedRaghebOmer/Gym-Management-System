@@ -6,7 +6,7 @@ public sealed record TrainerResponseDto(
     int Id,
     int PersonId,
     string? Specialization,
-    DateTimeOffset HireDate,
+    DateOnly HireDate,
     bool IsActive,
     string? Notes,
     DateTimeOffset CreatedAt,

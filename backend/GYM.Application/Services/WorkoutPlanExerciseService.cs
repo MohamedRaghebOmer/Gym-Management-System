@@ -7,7 +7,6 @@ using GYM.Domain.Entities;
 using GYM.Domain.Repositories;
 using GYM.Domain.Shared;
 using GYM.Domain.ValueObjects;
-using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Logging;
 
 namespace GYM.Application.Services;
@@ -57,26 +56,26 @@ public sealed class WorkoutPlanExerciseService
             int? workoutPlanGymId = null;
             if (workoutPlanIdResult.IsSuccess)
             {
-                var workoutPlan = 
+                var workoutPlan =
                     await _workoutPlanRepo.GetByIdAsync(
-                        workoutPlanIdResult.Value, 
+                        workoutPlanIdResult.Value,
                         cancellationToken);
 
                 if (workoutPlan == null)
-                    errors.Add(ServiceErrors.Common.NotFound);
+                    errors.Add(ServiceErrors.WorkoutPlanExercise.WorkoutPlanNotFound);
                 else
                     workoutPlanGymId = workoutPlan.GymId.Value;
             }
 
             if (exerciseIdResult.IsSuccess)
             {
-                var exercise = 
+                var exercise =
                     await _exerciseRepo.GetByIdAsync(
-                        exerciseIdResult.Value, 
+                        exerciseIdResult.Value,
                         cancellationToken);
 
                 if (exercise == null)
-                    errors.Add(ServiceErrors.Common.NotFound);
+                    errors.Add(ServiceErrors.WorkoutPlanExercise.ExerciseNotFound);
                 else if (workoutPlanGymId.HasValue && exercise.GymId.Value != workoutPlanGymId.Value)
                     errors.Add(ServiceErrors.WorkoutPlanExercise.ExerciseNotInWorkoutPlanGym);
             }
@@ -141,7 +140,7 @@ public sealed class WorkoutPlanExerciseService
 
             var workoutPlanExercise = await _repo.GetByIdAsync(idResult.Value, cancellationToken);
             if (workoutPlanExercise is null)
-                return Result.Failure(ServiceErrors.Common.NotFound);
+                return Result.Failure(ServiceErrors.WorkoutPlanExercise.WorkoutPlanNotFound);
 
             var updateResult = workoutPlanExercise.Update(
                 dto.Sets,

@@ -66,8 +66,12 @@ internal static class AuthEndpoints
     private static IResult ToHttpResult(
         Result<AuthResponseDto> result)
     {
-        return result.IsFailure
-            ? Results.BadRequest(result.Error.Message)
-            : Results.Ok(result.Value);
+        if (result.IsSuccess) return Results.Ok(result.Value);
+
+        if (result.Error is ValidationErrors validationErrors)
+            return Results.ValidationProblem(
+                validationErrors.ToDictionary());
+
+        return Results.BadRequest(result.Error.Message);
     }
 }

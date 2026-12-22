@@ -1,5 +1,4 @@
-﻿using System.Reflection.Metadata;
-using GYM.Application.DTOs.WorkoutPlan;
+﻿using GYM.Application.DTOs.WorkoutPlan;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Abstractions;
@@ -13,10 +12,10 @@ namespace GYM.Application.Services;
 
 public sealed class WorkoutPlanService : IWorkoutPlanService
 {
-    private readonly ILogger<WorkoutPlanService> _logger;
     private readonly IGymRepository _gymRepo;
-    private readonly IWorkoutPlanRepository _repo;
+    private readonly ILogger<WorkoutPlanService> _logger;
     private readonly IMemberRepository _memberRepo;
+    private readonly IWorkoutPlanRepository _repo;
     private readonly ITrainerRepository _trainerRepo;
     private readonly IUnitOfWork _unitOfwork;
 
@@ -230,7 +229,7 @@ public sealed class WorkoutPlanService : IWorkoutPlanService
     }
 
     public async Task<Result> DeleteAsync(
-        int id, 
+        int id,
         CancellationToken cancellationToken = default)
     {
         try
@@ -239,7 +238,7 @@ public sealed class WorkoutPlanService : IWorkoutPlanService
             if (idResult.IsFailure)
                 return Result.Failure(idResult.Error);
 
-            var deleted = 
+            var deleted =
                 await _repo.RemoveAsync(idResult.Value, cancellationToken);
 
             if (!deleted)

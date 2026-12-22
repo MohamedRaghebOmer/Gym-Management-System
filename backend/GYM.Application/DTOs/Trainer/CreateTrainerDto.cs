@@ -16,7 +16,7 @@ public sealed record CreateTrainerDto : ICreateDto
 
     [Required]
     [DataType(DataType.Date, ErrorMessage = "HireDate must be a valid date.")]
-    public required DateTime HireDate { get; init; }
+    public required DateOnly HireDate { get; init; }
 
 
     [MaxLength(Domain.Entities.Trainer.Constants.NotesMaxLength, ErrorMessage = "Notes are too long.")]

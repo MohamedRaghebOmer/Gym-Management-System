@@ -107,6 +107,13 @@ public static class DomainErrors
                     "Person.Address.TooLong",
                     $"Address cannot be longer than {Domain.Entities.Person.Constants.AddressMaxLength} characters.");
             }
+
+            public static class Gender
+            {
+                public static readonly Error Invalid = new(
+                    "Person.Gender.Invalid",
+                    "Invalid gender value.");
+            }
         }
 
         public static class Role

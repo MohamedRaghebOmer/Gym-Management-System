@@ -10,10 +10,16 @@ internal static class DatabaseExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var connectionString = configuration
+            .GetConnectionString("DefaultConnection");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException(
+                "Connection string 'DefaultConnection' is missing.");
+
         services.AddDbContext<GymDbContext>(options =>
         {
-            options.UseNpgsql(
-                configuration.GetConnectionString("DefaultConnection"));
+            options.UseNpgsql(connectionString);
 
             options.ConfigureWarnings(w =>
                 w.Ignore(RelationalEventId.MigrationsNotFound));

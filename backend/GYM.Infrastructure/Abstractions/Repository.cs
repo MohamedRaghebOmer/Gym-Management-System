@@ -31,10 +31,7 @@ public class Repository<TEntity>(GymDbContext _dbContext)
     {
         IQueryable<TEntity> query = _dbContext.Set<TEntity>();
 
-        foreach (var include in includes)
-        {
-            query = query.Include(include);
-        }
+        foreach (var include in includes) query = query.Include(include);
 
         return await query.FirstOrDefaultAsync(
             entity => EF.Property<Id>(entity, "Id") == id,

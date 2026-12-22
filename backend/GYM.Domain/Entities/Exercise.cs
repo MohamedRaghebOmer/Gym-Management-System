@@ -22,7 +22,7 @@ public sealed class Exercise : Entity
         Instructions = instructions;
         VideoUrl = videoUrl;
         IsActive = true;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
     private Exercise()
@@ -36,8 +36,8 @@ public sealed class Exercise : Entity
     public string? Instructions { get; private set; }
     public string? VideoUrl { get; private set; }
     public bool IsActive { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Gym? Gym { get; private set; }
     public ICollection<WorkoutPlanExercise> WorkoutPlanExercises { get; private set; } = [];
@@ -50,11 +50,11 @@ public sealed class Exercise : Entity
         string? instructions,
         string? videoUrl)
     {
-        name = name.Trim();
-        muscleGroup = muscleGroup.Trim();
-        description = description?.Trim();
-        instructions = instructions?.Trim();
-        videoUrl = videoUrl?.Trim();
+        name = string.IsNullOrWhiteSpace(name) ? string.Empty : name.Trim();
+        muscleGroup = string.IsNullOrWhiteSpace(muscleGroup) ? string.Empty : muscleGroup.Trim();
+        description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        instructions = string.IsNullOrWhiteSpace(instructions) ? null : instructions.Trim();
+        videoUrl = string.IsNullOrWhiteSpace(videoUrl) ? null : videoUrl.Trim();
 
         var result = Validate(name, muscleGroup, description, instructions, videoUrl);
         if (result.IsFailure)
@@ -71,11 +71,11 @@ public sealed class Exercise : Entity
         string? videoUrl,
         bool isActive)
     {
-        name = name.Trim();
-        muscleGroup = muscleGroup.Trim();
-        description = description?.Trim();
-        instructions = instructions?.Trim();
-        videoUrl = videoUrl?.Trim();
+        name = string.IsNullOrWhiteSpace(name) ? string.Empty : name.Trim();
+        muscleGroup = string.IsNullOrWhiteSpace(muscleGroup) ? string.Empty : muscleGroup.Trim();
+        description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        instructions = string.IsNullOrWhiteSpace(instructions) ? null : instructions.Trim();
+        videoUrl = string.IsNullOrWhiteSpace(videoUrl) ? null : videoUrl.Trim();
 
         var result = Validate(name, muscleGroup, description, instructions, videoUrl);
         if (result.IsFailure)
@@ -87,7 +87,7 @@ public sealed class Exercise : Entity
         Instructions = instructions;
         VideoUrl = videoUrl;
         IsActive = isActive;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }

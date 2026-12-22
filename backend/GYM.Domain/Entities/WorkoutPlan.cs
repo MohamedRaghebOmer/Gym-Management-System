@@ -34,7 +34,7 @@ public sealed class WorkoutPlan : Entity
     public Id GymId { get; private set; } = default!;
     public Id MemberId { get; private set; } = default!;
     public Id TrainerId { get; private set; } = default!;
-    public string Name { get; private set; } = default!;
+    public string Name { get; private set; } = null!;
     public string? Description { get; private set; }
     public DateOnly StartDate { get; private set; }
     public DateOnly? EndDate { get; private set; }
@@ -42,9 +42,10 @@ public sealed class WorkoutPlan : Entity
     public DateTimeOffset CreatedAt { get; private init; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
-    public Gym Gym { get; private set; }
+    public Gym Gym { get; private set; } = null!;
     public Member? Member { get; private set; }
     public Trainer? Trainer { get; private set; }
+
     public ICollection<WorkoutPlanExercise> WorkoutPlanExercises { get; private set; } = [];
 
     public static Result<WorkoutPlan> Create(
@@ -56,10 +57,16 @@ public sealed class WorkoutPlan : Entity
         DateOnly startDate,
         DateOnly? endDate)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, description, startDate, endDate);
+
         if (result.IsFailure)
             return Result.Failure<WorkoutPlan>(result.Error);
 
@@ -80,10 +87,16 @@ public sealed class WorkoutPlan : Entity
         DateOnly? endDate,
         bool isActive)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, description, startDate, endDate);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
@@ -107,17 +120,20 @@ public sealed class WorkoutPlan : Entity
 
         if (string.IsNullOrWhiteSpace(name))
             errors.Add(DomainErrors.Entities.WorkoutPlan.Name.Required);
+
         else if (name.Length > Constants.NameMaxLength)
             errors.Add(DomainErrors.Entities.WorkoutPlan.Name.TooLong);
 
-        if (!string.IsNullOrWhiteSpace(description) &&
+        if (description is not null &&
             description.Length > Constants.DescriptionMaxLength)
             errors.Add(DomainErrors.Entities.WorkoutPlan.Description.TooLong);
 
         if (startDate == default)
             errors.Add(DomainErrors.Entities.WorkoutPlan.StartDate.Required);
 
-        if (endDate.HasValue && endDate.Value < startDate)
+        if (endDate.HasValue &&
+            startDate != default &&
+            endDate.Value <= startDate)
             errors.Add(DomainErrors.Entities.WorkoutPlan.EndDate.BeforeStartDate);
 
         if (errors.Count > 0)

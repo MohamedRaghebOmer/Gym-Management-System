@@ -1,5 +1,7 @@
-import "./App.css";
+import AuthPage from "./features/auth/pages/AuthPage";
 
-export default function App() {
-  return <></>;
+function App() {
+  return <AuthPage />;
 }
+
+export default App;

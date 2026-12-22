@@ -43,26 +43,39 @@ public sealed class Payment : Entity
         DateTimeOffset paymentDate,
         string? notes)
     {
-        notes = notes?.Trim();
+        notes = NormalizeOptionalString(notes);
+        paymentDate = paymentDate.ToUniversalTime();
 
         var result = Validate(paymentMethod, paymentDate, notes);
+
         if (result.IsFailure)
             return Result.Failure<Payment>(result.Error);
 
-        return new Payment(subscriptionId, amount, paymentMethod, paymentDate, notes);
+        return new Payment(
+            subscriptionId,
+            amount,
+            paymentMethod,
+            paymentDate,
+            notes);
     }
 
-    public Result Update(
-        string? notes)
+    public Result Update(string? notes)
     {
-        notes = notes?.Trim();
+        notes = NormalizeOptionalString(notes);
 
-        if (notes?.Length > Constants.NotesMaxLength)
+        if (notes is not null && notes.Length > Constants.NotesMaxLength)
             return Result.Failure(DomainErrors.Entities.Payment.Notes.TooLong);
 
         Notes = notes;
 
         return Result.Success();
+    }
+
+    private static string? NormalizeOptionalString(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim();
     }
 
     private static Result Validate(
@@ -81,7 +94,7 @@ public sealed class Payment : Entity
         if (paymentDate > DateTimeOffset.UtcNow)
             errors.Add(DomainErrors.Entities.Payment.PaymentDate.InTheFuture);
 
-        if (notes?.Length > Constants.NotesMaxLength)
+        if (notes is not null && notes.Length > Constants.NotesMaxLength)
             errors.Add(DomainErrors.Entities.Payment.Notes.TooLong);
 
         if (errors.Count > 0)

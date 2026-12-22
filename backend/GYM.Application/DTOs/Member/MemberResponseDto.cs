@@ -8,7 +8,7 @@ public sealed record MemberResponseDto(
     int? TrainerId,
     string? EmergencyContactName,
     string? EmergencyContactPhone,
-    DateTimeOffset JoinDate,
+    DateOnly JoinDate,
     bool IsActive,
     string? Notes,
     DateTimeOffset CreatedAt,

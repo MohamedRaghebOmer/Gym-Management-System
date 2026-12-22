@@ -49,10 +49,16 @@ public sealed class Subscription : Entity
         Money price)
     {
         var result = Validate(startDate, endDate);
+
         if (result.IsFailure)
             return Result.Failure<Subscription>(result.Error);
 
-        return new Subscription(memberId, membershipPlanId, startDate, endDate, price);
+        return new Subscription(
+            memberId,
+            membershipPlanId,
+            startDate,
+            endDate,
+            price);
     }
 
     public Result Update(
@@ -62,6 +68,7 @@ public sealed class Subscription : Entity
         SubscriptionStatus status)
     {
         var result = Validate(startDate, endDate);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
@@ -86,8 +93,11 @@ public sealed class Subscription : Entity
         if (endDate == default)
             errors.Add(DomainErrors.Entities.Subscription.EndDate.Required);
 
-        if (startDate != default && endDate != default && endDate <= startDate)
-            errors.Add(DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate);
+        if (startDate != default &&
+            endDate != default &&
+            endDate <= startDate)
+            errors.Add(
+                DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate);
 
         if (errors.Count > 0)
             return Result.Failure(new ValidationErrors(errors.ToArray()));

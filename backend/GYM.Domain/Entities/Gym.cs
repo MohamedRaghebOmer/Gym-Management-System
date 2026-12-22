@@ -27,7 +27,7 @@ public sealed class Gym : Entity
 
     public static Result<Gym> Create(string? name)
     {
-        name = name?.Trim();
+        name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
 
         var result = Validate(name);
         if (result.IsFailure)
@@ -38,7 +38,7 @@ public sealed class Gym : Entity
 
     public Result Update(string? name)
     {
-        name = name?.Trim();
+        name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
 
         var result = Validate(name);
         if (result.IsFailure)
@@ -54,10 +54,10 @@ public sealed class Gym : Entity
     {
         List<Error> errors = [];
 
-        if (name?.Length < Constants.NameMinLength)
+        if (name is not null && name.Length < Constants.NameMinLength)
             errors.Add(DomainErrors.Entities.Gym.Name.TooShort);
 
-        if (name?.Length > Constants.NameMaxLength)
+        if (name is not null && name.Length > Constants.NameMaxLength)
             errors.Add(DomainErrors.Entities.Gym.Name.TooLong);
 
         if (errors.Count > 0)

@@ -22,7 +22,7 @@ public sealed record CreateMemberDto : ICreateDto
 
     [Required]
     [DataType(DataType.Date, ErrorMessage = "JoinDate must be a valid date.")]
-    public required DateTime JoinDate { get; init; }
+    public required DateOnly JoinDate { get; init; }
 
     [MaxLength(Domain.Entities.Member.Constants.NotesMaxLength, ErrorMessage = "Notes are too long.")]
     public string? Notes { get; init; }

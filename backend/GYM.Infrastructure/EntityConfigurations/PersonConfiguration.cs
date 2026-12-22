@@ -14,11 +14,49 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
     public void Configure(EntityTypeBuilder<Person> builder)
     {
         builder.ConfigurePrimaryKey();
-        builder.ToTable(TableName);
 
+        ConfigureCheckConstraints(builder);
         ConfigureProperties(builder);
         ConfigureIndexes(builder);
-        ConfigureCheckConstraints(builder);
+        ConfigureForeignKeys(builder);
+    }
+
+    private static void ConfigureCheckConstraints(EntityTypeBuilder<Person> builder)
+    {
+        builder.ToTable(
+            TableName,
+            table =>
+            {
+                // FullName
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Person.FullName)}",
+                    $"length(btrim(\"{nameof(Person.FullName)}\")) >= {Person.Constants.FullNameMinLength}");
+
+                // Phone
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Person.Phone)}",
+                    $"length(\"{nameof(Person.Phone)}\") >= {Person.Constants.PhoneMinLength}");
+
+                // Gender
+                var validGenderValues = string.Join(
+                    ", ",
+                    Enum.GetValues<Gender>()
+                        .Select(value => (byte)value));
+
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Person.Gender)}",
+                    $"\"{nameof(Person.Gender)}\" IN ({validGenderValues})");
+
+                // Email
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Person.Email)}",
+                    $"\"{nameof(Person.Email)}\" IS NULL OR length(btrim(\"{nameof(Person.Email)}\")) > 0");
+
+                // Address
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Person.Address)}",
+                    $"\"{nameof(Person.Address)}\" IS NULL OR length(btrim(\"{nameof(Person.Address)}\")) > 0");
+            });
     }
 
     private static void ConfigureProperties(EntityTypeBuilder<Person> builder)
@@ -44,6 +82,7 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
                 value => Phone.FromDatabase(value));
 
         builder.Property(p => p.Email)
+            .IsRequired(false)
             .HasMaxLength(Person.Constants.EmailMaxLength)
             .HasColumnName(nameof(Person.Email))
             .HasConversion(
@@ -51,14 +90,17 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
                 value => Email.FromDatabase(value));
 
         builder.Property(p => p.DateOfBirth)
+            .IsRequired(false)
+            .HasColumnType("date")
             .HasColumnName(nameof(Person.DateOfBirth))
             .HasConversion(
                 value => value!.Value,
                 value => DateOfBirth.FromDatabase(value));
 
         builder.Property(p => p.Gender)
-            .HasColumnName(nameof(Person.Gender))
             .IsRequired()
+            .HasColumnType("smallint")
+            .HasColumnName(nameof(Person.Gender))
             .HasConversion(
                 value => (byte)value,
                 value => (Gender)value);
@@ -69,56 +111,36 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
 
         builder.Property(p => p.CreatedAt)
             .IsRequired()
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Person.CreatedAt));
 
         builder.Property(p => p.UpdatedAt)
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Person.UpdatedAt));
     }
 
     private static void ConfigureIndexes(EntityTypeBuilder<Person> builder)
     {
+        // Phone numbers must be unique within the same gym.
+        builder.HasIndex(p => new { p.GymId, p.Phone })
+            .IsUnique()
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(Person.GymId)}_{nameof(Person.Phone)}");
+
+        // Each non-null email must be globally unique.
         builder.HasIndex(p => p.Email)
             .IsUnique()
-            .HasFilter($"[{nameof(Person.Email)}] IS NOT NULL")
-            .HasDatabaseName($"UX_{TableName}_{nameof(Person.Email)}"); // Prefix "UX_" for unique index
-
-        builder.HasIndex(p => p.GymId)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Person.GymId)}"); // Prefix "IX_" for non-unique index
+            .HasFilter($"\"{nameof(Person.Email)}\" IS NOT NULL")
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(Person.Email)}");
     }
 
-    private static void ConfigureCheckConstraints(EntityTypeBuilder<Person> builder)
+    private static void ConfigureForeignKeys(EntityTypeBuilder<Person> builder)
     {
-        builder.ToTable(table =>
-        {
-            // Check constraint for FullName length
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Person.FullName)}",
-                $"length(\"{nameof(Person.FullName)}\") >= {Person.Constants.FullNameMinLength} AND length(\"{nameof(Person.FullName)}\") <= {Person.Constants.FullNameMaxLength}");
-
-            // Check constraint for Phone length
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Person.Phone)}",
-                $"length(\"{nameof(Person.Phone)}\") >= {Person.Constants.PhoneMinLength} AND length(\"{nameof(Person.Phone)}\") <= {Person.Constants.PhoneMaxLength}");
-
-            // Check the Gender
-            var validGenderValues = string.Join(
-                ", ",
-                Enum.GetValues<Gender>()
-                    .Select(value => (byte)value));
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Person.Gender)}",
-                $"[{nameof(Person.Gender)}] IN ({validGenderValues})");
-
-            // Check constraint for Email length
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Person.Email)}",
-                $"[{nameof(Person.Email)}] IS NULL OR length({nameof(Person.Email)}) <= {Person.Constants.EmailMaxLength}");
-
-            // Check constraint for Address length
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Person.Address)}",
-                $"[{nameof(Person.Address)}] IS NULL OR length({nameof(Person.Address)}) <= {Person.Constants.AddressMaxLength}");
-        });
+        builder.HasOne(p => p.Gym)
+            .WithMany(g => g.People)
+            .HasForeignKey(p => p.GymId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

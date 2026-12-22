@@ -14,12 +14,36 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
     public void Configure(EntityTypeBuilder<Payment> builder)
     {
         builder.ConfigurePrimaryKey();
-        builder.ToTable(TableName);
 
+        ConfigureCheckConstraints(builder);
         ConfigureProperties(builder);
         ConfigureIndexes(builder);
-        ConfigureCheckConstraints(builder);
         ConfigureForeignKeys(builder);
+    }
+
+    private static void ConfigureCheckConstraints(EntityTypeBuilder<Payment> builder)
+    {
+        builder.ToTable(
+            TableName,
+            table =>
+            {
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Payment.Amount)}",
+                    $"\"{nameof(Payment.Amount)}\" > 0");
+
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Payment.Notes)}",
+                    $"\"{nameof(Payment.Notes)}\" IS NULL OR length(btrim(\"{nameof(Payment.Notes)}\")) > 0");
+
+                var validPaymentMethods = string.Join(
+                    ", ",
+                    Enum.GetValues<PaymentMethod>()
+                        .Select(value => (byte)value));
+
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Payment.PaymentMethod)}",
+                    $"\"{nameof(Payment.PaymentMethod)}\" IN ({validPaymentMethods})");
+            });
     }
 
     private static void ConfigureProperties(EntityTypeBuilder<Payment> builder)
@@ -44,10 +68,12 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .HasColumnName(nameof(Payment.PaymentMethod))
             .HasConversion(
                 value => (byte)value,
-                value => (PaymentMethod)value);
+                value => (PaymentMethod)value)
+            .HasColumnType("smallint");
 
         builder.Property(p => p.PaymentDate)
             .IsRequired()
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Payment.PaymentDate));
 
         builder.Property(p => p.Notes)
@@ -56,39 +82,19 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(p => p.CreatedAt)
             .IsRequired()
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Payment.CreatedAt));
     }
 
     private static void ConfigureIndexes(EntityTypeBuilder<Payment> builder)
     {
         builder.HasIndex(p => p.SubscriptionId)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Payment.SubscriptionId)}");
+            .HasDatabaseName(
+                $"IX_{TableName}_{nameof(Payment.SubscriptionId)}");
 
         builder.HasIndex(p => p.PaymentDate)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Payment.PaymentDate)}");
-    }
-
-    private static void ConfigureCheckConstraints(EntityTypeBuilder<Payment> builder)
-    {
-        builder.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Payment.Amount)}",
-                $"\"{nameof(Payment.Amount)}\" > 0");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Payment.Notes)}",
-                $"\"{nameof(Payment.Notes)}\" IS NULL OR length(\"{nameof(Payment.Notes)}\") <= {Payment.Constants.NotesMaxLength}");
-
-            var validPaymentMethods = string.Join(
-                ", ",
-                Enum.GetValues<PaymentMethod>()
-                    .Select(value => (byte)value));
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Payment.PaymentMethod)}",
-                $"[{nameof(Payment.PaymentMethod)}] IN ({validPaymentMethods})");
-        });
+            .HasDatabaseName(
+                $"IX_{TableName}_{nameof(Payment.PaymentDate)}");
     }
 
     private static void ConfigureForeignKeys(EntityTypeBuilder<Payment> builder)
@@ -96,6 +102,7 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasOne(p => p.Subscription)
             .WithMany(s => s.Payments)
             .HasForeignKey(p => p.SubscriptionId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

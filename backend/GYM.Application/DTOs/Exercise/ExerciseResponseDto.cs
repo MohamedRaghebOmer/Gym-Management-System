@@ -11,8 +11,8 @@ public sealed record ExerciseResponseDto(
     string? Instructions,
     string? VideoUrl,
     bool IsActive,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt)
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt)
     : IResponseDto<Domain.Entities.Exercise, ExerciseResponseDto>
 {
     public static ExerciseResponseDto FromEntity(Domain.Entities.Exercise entity)

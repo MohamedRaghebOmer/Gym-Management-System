@@ -38,9 +38,14 @@ public sealed class RefreshToken : Entity
         string tokenHash,
         DateTimeOffset expiresAt)
     {
-        tokenHash = tokenHash.Trim();
+        tokenHash = string.IsNullOrWhiteSpace(tokenHash)
+            ? string.Empty
+            : tokenHash.Trim();
+
+        expiresAt = expiresAt.ToUniversalTime();
 
         var result = Validate(tokenHash, expiresAt);
+
         if (result.IsFailure)
             return Result.Failure<RefreshToken>(result.Error);
 
@@ -52,6 +57,15 @@ public sealed class RefreshToken : Entity
         if (IsRevoked)
             return Result.Failure(DomainErrors.Entities.RefreshToken.AlreadyRevoked);
 
+        replacedByTokenHash = string.IsNullOrWhiteSpace(replacedByTokenHash)
+            ? null
+            : replacedByTokenHash.Trim();
+
+        if (replacedByTokenHash is not null &&
+            replacedByTokenHash.Length > Constants.ReplacedByTokenHashMaxLength)
+            return Result.Failure(
+                DomainErrors.Entities.RefreshToken.TokenHash.TooLong);
+
         IsRevoked = true;
         RevokedAt = DateTimeOffset.UtcNow;
         ReplacedByTokenHash = replacedByTokenHash;
@@ -61,12 +75,15 @@ public sealed class RefreshToken : Entity
         return Result.Success();
     }
 
-    private static Result Validate(string tokenHash, DateTimeOffset expiresAt)
+    private static Result Validate(
+        string tokenHash,
+        DateTimeOffset expiresAt)
     {
         List<Error> errors = [];
 
         if (string.IsNullOrWhiteSpace(tokenHash))
             errors.Add(DomainErrors.Entities.RefreshToken.TokenHash.Empty);
+
         else if (tokenHash.Length > Constants.TokenHashMaxLength)
             errors.Add(DomainErrors.Entities.RefreshToken.TokenHash.TooLong);
 
@@ -81,7 +98,7 @@ public sealed class RefreshToken : Entity
 
     public static class Constants
     {
-        public const int TokenHashMaxLength = 60;
-        public const int ReplacedByTokenHashMaxLength = 500;
+        public const int TokenHashMaxLength = 64;
+        public const int ReplacedByTokenHashMaxLength = TokenHashMaxLength;
     }
 }

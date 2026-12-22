@@ -53,9 +53,12 @@ public sealed class WorkoutPlanExercise : Entity
         byte displayOrder,
         string? notes)
     {
-        notes = notes?.Trim();
+        notes = string.IsNullOrWhiteSpace(notes)
+            ? null
+            : notes.Trim();
 
         var result = Validate(sets, reps, weight, restSeconds, notes);
+
         if (result.IsFailure)
             return Result.Failure<WorkoutPlanExercise>(result.Error);
 
@@ -78,9 +81,12 @@ public sealed class WorkoutPlanExercise : Entity
         byte displayOrder,
         string? notes)
     {
-        notes = notes?.Trim();
+        notes = string.IsNullOrWhiteSpace(notes)
+            ? null
+            : notes.Trim();
 
         var result = Validate(sets, reps, weight, restSeconds, notes);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
@@ -115,7 +121,7 @@ public sealed class WorkoutPlanExercise : Entity
         if (restSeconds.HasValue && restSeconds.Value < 0)
             errors.Add(DomainErrors.Entities.WorkoutPlanExercise.RestSeconds.Negative);
 
-        if (!string.IsNullOrWhiteSpace(notes) && notes.Length > Constants.NotesMaxLength)
+        if (notes is not null && notes.Length > Constants.NotesMaxLength)
             errors.Add(DomainErrors.Entities.WorkoutPlanExercise.Notes.TooLong);
 
         if (errors.Count > 0)

@@ -40,6 +40,7 @@ public sealed class User : Entity
         Id roleId)
     {
         var result = Validate(passwordHash);
+
         if (result.IsFailure)
             return Result.Failure<User>(result.Error);
 
@@ -52,6 +53,7 @@ public sealed class User : Entity
         bool isActive)
     {
         var result = Validate(passwordHash);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 

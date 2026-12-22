@@ -34,6 +34,9 @@ public sealed class Attendance : Entity
         DateTimeOffset checkIn,
         DateTimeOffset? checkOut)
     {
+        checkIn = checkIn.ToUniversalTime();
+        checkOut = checkOut?.ToUniversalTime();
+
         var result = Validate(checkIn, checkOut);
         if (result.IsFailure)
             return Result.Failure<Attendance>(result.Error);
@@ -45,6 +48,9 @@ public sealed class Attendance : Entity
         DateTimeOffset checkIn,
         DateTimeOffset? checkOut)
     {
+        checkIn = checkIn.ToUniversalTime();
+        checkOut = checkOut?.ToUniversalTime();
+
         var result = Validate(checkIn, checkOut);
         if (result.IsFailure)
             return Result.Failure(result.Error);

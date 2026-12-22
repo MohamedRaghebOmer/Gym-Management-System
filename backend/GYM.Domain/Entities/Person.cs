@@ -31,7 +31,6 @@ public sealed class Person : Entity
     {
     } // For EF Core
 
-
     public Id GymId { get; private set; } = default!;
     public string FullName { get; private set; } = null!;
     public Phone Phone { get; private set; } = default!;
@@ -42,9 +41,9 @@ public sealed class Person : Entity
     public DateTimeOffset CreatedAt { get; private init; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
+    public Gym? Gym { get; private set; }
     public Trainer? Trainer { get; private set; }
     public Member? Member { get; private set; }
-
 
     public static Result<Person> Create(
         Id gymId,
@@ -55,14 +54,27 @@ public sealed class Person : Entity
         Gender gender,
         string? address)
     {
-        fullName = fullName.Trim();
-        address = address?.Trim();
+        fullName = string.IsNullOrWhiteSpace(fullName)
+            ? string.Empty
+            : fullName.Trim();
 
-        var result = Validate(fullName, address);
+        address = string.IsNullOrWhiteSpace(address)
+            ? null
+            : address.Trim();
+
+        var result = Validate(fullName, gender, address);
+
         if (result.IsFailure)
             return Result.Failure<Person>(result.Error);
 
-        return new Person(gymId, fullName, phone, email, dateOfBirth, gender, address);
+        return new Person(
+            gymId,
+            fullName,
+            phone,
+            email,
+            dateOfBirth,
+            gender,
+            address);
     }
 
     public Result Update(
@@ -73,9 +85,16 @@ public sealed class Person : Entity
         Gender gender,
         string? address)
     {
-        fullName = fullName.Trim();
-        address = address?.Trim();
-        var result = Validate(fullName, address);
+        fullName = string.IsNullOrWhiteSpace(fullName)
+            ? string.Empty
+            : fullName.Trim();
+
+        address = string.IsNullOrWhiteSpace(address)
+            ? null
+            : address.Trim();
+
+        var result = Validate(fullName, gender, address);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
@@ -92,25 +111,30 @@ public sealed class Person : Entity
 
     public static Result Validate(
         string fullName,
+        Gender gender,
         string? address)
     {
         List<Error> errors = [];
 
         // ====================== Full Name ======================
+
         if (string.IsNullOrWhiteSpace(fullName))
             errors.Add(DomainErrors.Entities.Person.FullName.Empty);
 
-        if (fullName.Length < Constants.FullNameMinLength)
+        else if (fullName.Length < Constants.FullNameMinLength)
             errors.Add(DomainErrors.Entities.Person.FullName.TooShort);
 
         if (fullName.Length > Constants.FullNameMaxLength)
             errors.Add(DomainErrors.Entities.Person.FullName.TooLong);
 
+        // ====================== Gender ======================
+        if (!Enum.IsDefined(typeof(Gender), gender))
+            errors.Add(DomainErrors.Entities.Person.Gender.Invalid);
 
         // ====================== Address ======================
-        if (!string.IsNullOrWhiteSpace(address))
-            if (address.Length > Constants.AddressMaxLength)
-                errors.Add(DomainErrors.Entities.Person.Address.TooLong);
+
+        if (address is not null && address.Length > Constants.AddressMaxLength)
+            errors.Add(DomainErrors.Entities.Person.Address.TooLong);
 
         if (errors.Count > 0)
             return Result.Failure(new ValidationErrors(errors.ToArray()));
@@ -128,6 +152,7 @@ public sealed class Person : Entity
 
         public const int EmailMaxLength = Email.MaxLength;
         public const int MaxAge = DateOfBirth.MaxAge;
+
         public const int AddressMaxLength = 200;
     }
 }

@@ -28,26 +28,40 @@ public sealed class GymTests
         validation.Errors.Should().ContainSingle(e => e.Code == DomainErrors.Entities.Gym.Name.TooShort.Code);
     }
 
-    [Fact]
-    public void Update_ValidName_UpdatesNameAndUpdatedAt()
+    [Theory]
+    [InlineData("Gym", "Updated Gym")]
+    [InlineData("Fitness Center", "Updated Fitness Center")]
+    [InlineData(null, null)]
+    [InlineData("Power Gym", null)]
+    public void Update_ValidName_UpdatesNameAndUpdatedAt(
+        string? name,
+        string? updatedName)
     {
-        var gym = Gym.Create("Original").Value;
+        var gym = Gym.Create(name).Value;
 
-        var result = gym.Update("Updated");
+        var result = gym.Update(updatedName);
 
         result.IsSuccess.Should().BeTrue();
-        gym.Name.Should().Be("Updated");
+        gym.Name.Should().Be(updatedName);
         gym.UpdatedAt.Should().NotBeNull();
     }
 
     [Fact]
-    public void Update_InvalidName_ReturnsValidationFailureAndDoesNotChangeName()
+    public void Update_WhenNameIsWhiteSpaces_ShouldBeUpdatedToNull()
     {
-        var gym = Gym.Create("Original").Value;
+        var gym = Gym.Create("My Gym").Value;
 
-        var result = gym.Update(" ");
+        var result = gym.Update("   ");
 
-        result.IsFailure.Should().BeTrue();
-        gym.Name.Should().Be("Original");
+        result.IsSuccess.Should().BeTrue();
+        gym.Name.Should().BeNull();
+    }
+
+    [Fact]
+    public void Create_WhenNameIsWhiteSpaces_ShouldBeCreatedToNull()
+    {
+        var result = Gym.Create("   ");
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Name.Should().BeNull();
     }
 }

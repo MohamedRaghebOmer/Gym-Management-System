@@ -17,20 +17,24 @@ public static class ServiceErrors
 
     public static class Trainer
     {
+        public static readonly Error NotFound = new(
+            "Trainer.NotFound",
+            "The trainer was not found.");
+
         public static class Person
         {
             public static readonly Error AlreadyAssociatedWithTrainer = new(
                 "Trainer.Person.AlreadyAssociatedWithTrainer",
                 "The person is already associated with a trainer.");
         }
-
-        public static readonly Error NotFound = new(
-            "Trainer.NotFound",
-            "The trainer was not found.");
     }
 
     public static class Member
     {
+        public static readonly Error NotFound = new(
+            "Member.NotFound",
+            "The member was not found.");
+
         public static class Person
         {
             public static readonly Error AlreadyAssociatedWithMember = new(
@@ -44,10 +48,6 @@ public static class ServiceErrors
                 "Member.Trainer.AlreadyAssociatedWithMember",
                 "The trainer is already associated with a member.");
         }
-
-        public static readonly Error NotFound = new(
-            "Member.NotFound",
-            "The member was not found.");
     }
 
     public static class MembershipPlan
@@ -127,6 +127,14 @@ public static class ServiceErrors
         public static readonly Error ExerciseNotInWorkoutPlanGym = new(
             "WorkoutPlanExercise.ExerciseNotInWorkoutPlanGym",
             "The exercise is not from the same gym as the workout plan.");
+
+        public static readonly Error ExerciseNotFound = new(
+            "WorkoutPlanExercise.ExerciseNotFound",
+            "The exercise was not found.");
+
+        public static readonly Error WorkoutPlanNotFound = new(
+            "WorkoutPlanExercise.WorkoutPlanNotFound",
+            "The workout plan was not found.");
     }
 
     public static class RefreshToken
@@ -157,10 +165,18 @@ public static class ServiceErrors
         public static readonly Error ConcurrencyConflict = new(
             "AuthService.ConcurrencyConflict",
             "A concurrency conflict occurred while saving the refresh token.");
+
+        public static readonly Error EmailAlreadyExists = new(
+            "AuthService.EmailAlreadyExists",
+            "The email address is already in use.");
+
+        public static readonly Error UsernameAlreadyExists = new(
+            "AuthService.UsernameAlreadyExists",
+            "The username is already in use.");
     }
 
     public static class WorkoutPlan
-    { 
+    {
         public static readonly Error MemberGymMismatch = new(
             "WorkoutPlan.MemberGymMismatch",
             "The member is not from the same gym as the workout plan.");

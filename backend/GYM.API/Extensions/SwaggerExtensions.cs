@@ -24,10 +24,7 @@ public static class SwaggerExtensions
             var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
             var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
 
-            if (File.Exists(xmlPath))
-            {
-                options.IncludeXmlComments(xmlPath);
-            }
+            if (File.Exists(xmlPath)) options.IncludeXmlComments(xmlPath);
 
             // JWT Authentication
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme

@@ -13,11 +13,18 @@ internal sealed class AttendanceConfiguration : IEntityTypeConfiguration<Attenda
     public void Configure(EntityTypeBuilder<Attendance> builder)
     {
         builder.ConfigurePrimaryKey();
-        builder.ToTable(TableName);
+
+        builder.ToTable(
+            TableName,
+            table =>
+            {
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Attendance.CheckOut)}_{nameof(Attendance.CheckIn)}",
+                    $"\"{nameof(Attendance.CheckOut)}\" IS NULL OR \"{nameof(Attendance.CheckOut)}\" > \"{nameof(Attendance.CheckIn)}\"");
+            });
 
         ConfigureProperties(builder);
         ConfigureIndexes(builder);
-        ConfigureCheckConstraints(builder);
         ConfigureForeignKeys(builder);
     }
 
@@ -44,26 +51,21 @@ internal sealed class AttendanceConfiguration : IEntityTypeConfiguration<Attenda
 
     private static void ConfigureIndexes(EntityTypeBuilder<Attendance> builder)
     {
-        builder.HasIndex(a => a.MemberId)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Attendance.MemberId)}");
-
+        // Index for filtering and sorting attendance by check-in time.
         builder.HasIndex(a => a.CheckIn)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Attendance.CheckIn)}");
+            .HasDatabaseName(
+                $"IX_{TableName}_{nameof(Attendance.CheckIn)}");
 
+        // A member can have only one open attendance record.
         builder.HasIndex(a => a.MemberId)
             .IsUnique()
-            .HasFilter($"[{nameof(Attendance.CheckOut)}] IS NULL")
-            .HasDatabaseName($"UX_{TableName}_{nameof(Attendance.MemberId)}_{nameof(Attendance.CheckOut)}_Open");
-    }
+            .HasFilter($"\"{nameof(Attendance.CheckOut)}\" IS NULL")
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(Attendance.MemberId)}_{nameof(Attendance.CheckOut)}_Open");
 
-    private static void ConfigureCheckConstraints(EntityTypeBuilder<Attendance> builder)
-    {
-        builder.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Attendance.CheckOut)}_{nameof(Attendance.CheckIn)}",
-                $"\"{nameof(Attendance.CheckOut)}\" IS NULL OR \"{nameof(Attendance.CheckOut)}\" > \"{nameof(Attendance.CheckIn)}\"");
-        });
+        builder.HasIndex(a => new { a.MemberId, a.CheckIn })
+            .HasDatabaseName(
+                $"IX_{TableName}_{nameof(Attendance.MemberId)}_{nameof(Attendance.CheckIn)}");
     }
 
     private static void ConfigureForeignKeys(EntityTypeBuilder<Attendance> builder)
@@ -71,6 +73,7 @@ internal sealed class AttendanceConfiguration : IEntityTypeConfiguration<Attenda
         builder.HasOne(a => a.Member)
             .WithMany(m => m.Attendances)
             .HasForeignKey(a => a.MemberId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

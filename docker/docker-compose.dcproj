@@ -11,6 +11,7 @@
       <DependentUpon>docker-compose.yml</DependentUpon>
     </None>
     <None Include="docker-compose.yml" />
+    <None Include="Properties\launchSettings.json" />
   </ItemGroup>
   <PropertyGroup>
     <DockerComposeProjectName>gym-management-system</DockerComposeProjectName>

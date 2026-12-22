@@ -114,7 +114,7 @@ public sealed class WorkoutPlanTests
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result.Value.Description.Should().BeEmpty();
+        result.Value.Description.Should().BeNull();
     }
 
     [Theory]
@@ -268,7 +268,7 @@ public sealed class WorkoutPlanTests
     }
 
     [Fact]
-    public void Create_ShouldSucceed_WhenEndDateEqualsStartDate()
+    public void Create_ShouldFail_WhenEndDateEqualsStartDate()
     {
         // Act
         var result = WorkoutPlan.Create(
@@ -281,9 +281,9 @@ public sealed class WorkoutPlanTests
             StartDate);
 
         // Assert
-        result.IsSuccess.Should().BeTrue();
-        result.Value.EndDate.Should().Be(StartDate);
+        result.IsFailure.Should().BeTrue();
     }
+
 
     [Fact]
     public void Create_ShouldSucceed_WhenEndDateIsNull()
@@ -554,7 +554,7 @@ public sealed class WorkoutPlanTests
     }
 
     [Fact]
-    public void Update_ShouldAllowEndDateEqualToStartDate()
+    public void Update_ShouldNotAllowEndDateEqualToStartDate()
     {
         // Arrange
         var workoutPlan = CreateValidWorkoutPlan();
@@ -568,8 +568,7 @@ public sealed class WorkoutPlanTests
             true);
 
         // Assert
-        result.IsSuccess.Should().BeTrue();
-        workoutPlan.EndDate.Should().Be(StartDate);
+        result.IsFailure.Should().BeTrue();
     }
 
     [Fact]

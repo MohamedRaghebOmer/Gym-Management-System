@@ -27,7 +27,7 @@ public sealed class TrainerServiceTests
         {
             PersonId = 0,
             Specialization = "Strength",
-            HireDate = DateTime.UtcNow.AddDays(-5),
+            HireDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-5),
             Notes = "Notes"
         };
 
@@ -54,7 +54,7 @@ public sealed class TrainerServiceTests
         {
             PersonId = 5,
             Specialization = "Strength",
-            HireDate = DateTime.UtcNow.AddDays(-2),
+            HireDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2),
             Notes = "Notes"
         };
 
@@ -151,7 +151,7 @@ public sealed class TrainerServiceTests
         var trainer = Trainer.Create(
             Id.Create(7).Value,
             "Old specialization",
-            DateTime.UtcNow.AddDays(-30),
+            DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-30),
             "Old notes").Value;
 
         var dto = new TrainerUpdateDto

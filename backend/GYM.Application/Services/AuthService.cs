@@ -62,6 +62,16 @@ public sealed class AuthService : IAuthService
             if (emailResult.IsFailure) errors.Add(emailResult.Error);
         }
 
+        if (emailResult?.IsSuccess == true)
+        {
+            var emailExists =
+                await _personRepo.EmailExists(
+                    emailResult.Value,
+                    cancellationToken);
+
+            if (emailExists) errors.Add(ServiceErrors.AuthService.EmailAlreadyExists);
+        }
+
         Result<DateOfBirth>? dateOfBirthResult = null;
         if (request.Person.DateOfBirth.HasValue)
         {
@@ -70,7 +80,19 @@ public sealed class AuthService : IAuthService
         }
 
         var usernameResult = Username.Create(request.User.Username);
-        if (usernameResult.IsFailure) errors.Add(usernameResult.Error);
+        if (usernameResult.IsFailure)
+        {
+            errors.Add(usernameResult.Error);
+        }
+        else
+        {
+            var usernameExists =
+                await _userRepo.UsernameExists(
+                    usernameResult.Value,
+                    cancellationToken);
+
+            if (usernameExists) errors.Add(ServiceErrors.AuthService.UsernameAlreadyExists);
+        }
 
         if (errors.Count > 0)
             return Result.Failure<AuthResponseDto>(new ValidationErrors(errors.ToArray()));
@@ -124,8 +146,22 @@ public sealed class AuthService : IAuthService
             _userRepo.Add(createUserResult.Value);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+            var user =
+                await _userRepo.GetByIdAsync(
+                    createUserResult.Value.Id,
+                    cancellationToken,
+                    u => u.Person,
+                    u => u.Role,
+                    u => u.RefreshTokens);
+
+            if (user == null)
+            {
+                await _unitOfWork.RollbackTransactionAsync(transaction, cancellationToken);
+                return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.UserNotFound);
+            }
+
             var generatedAccessToken =
-                _tokenService.CreateAccessToken(createUserResult.Value);
+                _tokenService.CreateAccessToken(user);
 
             var generatedRefreshToken =
                 _tokenService.CreateRefreshToken();
@@ -177,7 +213,9 @@ public sealed class AuthService : IAuthService
         {
             user = await _userRepo.GetByEmailAsync(
                 emailResult.Value,
-                cancellationToken);
+                cancellationToken,
+                u => u.Person,
+                u => u.Role);
         }
         else
         {
@@ -187,7 +225,9 @@ public sealed class AuthService : IAuthService
 
             user = await _userRepo.GetByUsernameAsync(
                 usernameResult.Value,
-                cancellationToken);
+                cancellationToken,
+                u => u.Person,
+                u => u.Role);
         }
 
         if (user == null) return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.InvalidCredentials);
@@ -259,7 +299,13 @@ public sealed class AuthService : IAuthService
             return Result.Failure<AuthResponseDto>(
                 ServiceErrors.AuthService.InvalidRefreshToken);
 
-        var user = await _userRepo.GetByIdAsync(token.UserId, cancellationToken);
+        var user = await _userRepo.GetByIdAsync(
+            token.UserId,
+            cancellationToken,
+            u => u.Person,
+            u => u.Role,
+            u => u.RefreshTokens);
+
         if (user == null)
         {
             _logger.LogError(
