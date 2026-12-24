@@ -46,7 +46,7 @@ public sealed class AuthService : IAuthService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<AuthResponseDto>> RegisterAsync(
+    public async Task<Result<AuthResultDto>> RegisterAsync(
         RegisterRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -95,13 +95,13 @@ public sealed class AuthService : IAuthService
         }
 
         if (errors.Count > 0)
-            return Result.Failure<AuthResponseDto>(new ValidationErrors(errors.ToArray()));
+            return Result.Failure<AuthResultDto>(new ValidationErrors(errors.ToArray()));
 
         var createGymResult = Gym.Create(null);
         if (createGymResult.IsFailure)
         {
             errors.Add(createGymResult.Error);
-            return Result.Failure<AuthResponseDto>(new ValidationErrors(errors.ToArray()));
+            return Result.Failure<AuthResultDto>(new ValidationErrors(errors.ToArray()));
         }
 
         var transaction =
@@ -124,7 +124,7 @@ public sealed class AuthService : IAuthService
             if (createPersonResult.IsFailure)
             {
                 await _unitOfWork.RollbackTransactionAsync(transaction, cancellationToken);
-                return Result.Failure<AuthResponseDto>(createPersonResult.Error);
+                return Result.Failure<AuthResultDto>(createPersonResult.Error);
             }
 
             _personRepo.Add(createPersonResult.Value);
@@ -140,7 +140,7 @@ public sealed class AuthService : IAuthService
             if (createUserResult.IsFailure)
             {
                 await _unitOfWork.RollbackTransactionAsync(transaction, cancellationToken);
-                return Result.Failure<AuthResponseDto>(createUserResult.Error);
+                return Result.Failure<AuthResultDto>(createUserResult.Error);
             }
 
             _userRepo.Add(createUserResult.Value);
@@ -157,7 +157,7 @@ public sealed class AuthService : IAuthService
             if (user == null)
             {
                 await _unitOfWork.RollbackTransactionAsync(transaction, cancellationToken);
-                return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.UserNotFound);
+                return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.UserNotFound);
             }
 
             var generatedAccessToken =
@@ -176,22 +176,22 @@ public sealed class AuthService : IAuthService
             {
                 _logger.LogError("An error occurred while creating a refresh token.");
                 await _unitOfWork.RollbackTransactionAsync(transaction, cancellationToken);
-                return Result.Failure<AuthResponseDto>(createRefreshTokenResult.Error);
+                return Result.Failure<AuthResultDto>(createRefreshTokenResult.Error);
             }
 
             _refreshTokenRepo.Add(createRefreshTokenResult.Value);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             await _unitOfWork.CommitTransactionAsync(transaction, cancellationToken);
-            return Result.Success(new AuthResponseDto(
-                createUserResult.Value.Id.Value,
-                createUserResult.Value.Username.Value,
-                createPersonResult.Value.Email?.Value,
-                generatedAccessToken.Value,
-                generatedAccessToken.ExpiresAtUtc,
+            return Result.Success(new AuthResultDto(
+                new AuthResponseDto(
+                    createUserResult.Value.Id.Value,
+                    createUserResult.Value.Username.Value,
+                    createPersonResult.Value.Email?.Value,
+                    generatedAccessToken.Value,
+                    generatedAccessToken.ExpiresAtUtc),
                 generatedRefreshToken.Value,
-                generatedRefreshToken.ExpiresAtUtc
-            ));
+                generatedRefreshToken.ExpiresAtUtc));
         }
         catch (Exception e)
         {
@@ -201,7 +201,7 @@ public sealed class AuthService : IAuthService
         }
     }
 
-    public async Task<Result<AuthResponseDto>> LoginAsync(
+    public async Task<Result<AuthResultDto>> LoginAsync(
         LoginRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -221,7 +221,7 @@ public sealed class AuthService : IAuthService
         {
             var usernameResult = Username.Create(request.Identifier);
             if (usernameResult.IsFailure)
-                return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.InvalidCredentials);
+                return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.InvalidCredentials);
 
             user = await _userRepo.GetByUsernameAsync(
                 usernameResult.Value,
@@ -230,12 +230,12 @@ public sealed class AuthService : IAuthService
                 u => u.Role);
         }
 
-        if (user == null) return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.InvalidCredentials);
+        if (user == null) return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.InvalidCredentials);
 
         if (!_passwordHasher.Verify(request.Password, user.PasswordHash))
-            return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.InvalidCredentials);
+            return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.InvalidCredentials);
 
-        if (!user.IsActive) return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.UserNotActive);
+        if (!user.IsActive) return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.UserNotActive);
 
         // If we reach here, the credentials are valid
 
@@ -251,31 +251,33 @@ public sealed class AuthService : IAuthService
         if (createRefreshTokenResult.IsFailure)
         {
             _logger.LogError("An error occurred while creating a refresh token.");
-            return Result.Failure<AuthResponseDto>(createRefreshTokenResult.Error);
+            return Result.Failure<AuthResultDto>(createRefreshTokenResult.Error);
         }
 
         _refreshTokenRepo.Add(createRefreshTokenResult.Value);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(new AuthResponseDto(
-            user.Id.Value,
-            user.Username.Value,
-            user.Person?.Email?.Value,
-            generatedAccessToken.Value,
-            generatedAccessToken.ExpiresAtUtc,
+        return Result.Success(new AuthResultDto(
+            new AuthResponseDto(
+                user.Id.Value,
+                user.Username.Value,
+                user.Person?.Email?.Value,
+                generatedAccessToken.Value,
+                generatedAccessToken.ExpiresAtUtc),
             generatedRefreshToken.Value,
-            generatedRefreshToken.ExpiresAtUtc
-        ));
+            generatedRefreshToken.ExpiresAtUtc));
     }
 
-    public async Task<Result<AuthResponseDto>> RefreshTokenAsync(
-        RefreshTokenRequestDto request,
+    public async Task<Result<AuthResultDto>> RefreshAsync(
+        string refreshToken,
         CancellationToken cancellationToken = default)
     {
-        var tokenHash = _refreshTokenHasher.Hash(request.RefreshToken);
-        var token = await _refreshTokenRepo.GetByTokenHashAsync(tokenHash, cancellationToken);
+        var token = await _refreshTokenRepo.GetByTokenHashAsync(
+            _refreshTokenHasher.Hash(refreshToken),
+            cancellationToken
+        );
 
-        if (token == null) return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.InvalidRefreshToken);
+        if (token == null) return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.InvalidRefreshToken);
 
         if (token.IsRevoked)
         {
@@ -292,11 +294,11 @@ public sealed class AuthService : IAuthService
             foreach (var nonRevokedToken in nonRevokedTokens) nonRevokedToken.Revoke();
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.InvalidRefreshToken);
+            return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.InvalidRefreshToken);
         }
 
         if (token.ExpiresAt <= DateTimeOffset.UtcNow)
-            return Result.Failure<AuthResponseDto>(
+            return Result.Failure<AuthResultDto>(
                 ServiceErrors.AuthService.InvalidRefreshToken);
 
         var user = await _userRepo.GetByIdAsync(
@@ -311,13 +313,13 @@ public sealed class AuthService : IAuthService
             _logger.LogError(
                 "User not found for refresh token belonging to user: {UserId}",
                 token.UserId);
-            return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.UserNotFound);
+            return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.UserNotFound);
         }
 
         if (!user.IsActive)
         {
             _logger.LogWarning("User is not active: {UserId}", token.UserId);
-            return Result.Failure<AuthResponseDto>(ServiceErrors.AuthService.UserNotActive);
+            return Result.Failure<AuthResultDto>(ServiceErrors.AuthService.UserNotActive);
         }
 
         var generatedAccessToken = _tokenService.CreateAccessToken(user);
@@ -336,7 +338,7 @@ public sealed class AuthService : IAuthService
         {
             _logger.LogError("An error occurred while creating a refresh token.");
 
-            return Result.Failure<AuthResponseDto>(
+            return Result.Failure<AuthResultDto>(
                 createRefreshTokenResult.Error);
         }
 
@@ -356,7 +358,7 @@ public sealed class AuthService : IAuthService
                 "Refresh token rotation failed due to a concurrency conflict for user: {UserId}",
                 user.Id);
 
-            return Result.Failure<AuthResponseDto>(
+            return Result.Failure<AuthResultDto>(
                 ServiceErrors.AuthService.ConcurrencyConflict);
         }
         catch (DbUpdateException ex)
@@ -366,18 +368,46 @@ public sealed class AuthService : IAuthService
                 "Database error occurred while refreshing token for user: {UserId}",
                 user.Id);
 
-            return Result.Failure<AuthResponseDto>(
+            return Result.Failure<AuthResultDto>(
                 ServiceErrors.Common.Unexpected);
         }
 
-        return Result.Success(new AuthResponseDto(
-            user.Id.Value,
-            user.Username.Value,
-            user.Person.Email?.Value,
-            generatedAccessToken.Value,
-            generatedAccessToken.ExpiresAtUtc,
+        return Result.Success(new AuthResultDto(
+            new AuthResponseDto(
+                user.Id.Value,
+                user.Username.Value,
+                user.Person.Email?.Value,
+                generatedAccessToken.Value,
+                generatedAccessToken.ExpiresAtUtc),
             generatedRefreshToken.Value,
-            generatedRefreshToken.ExpiresAtUtc
-        ));
+            generatedRefreshToken.ExpiresAtUtc));
+    }
+
+    public async Task LogoutAsync(
+        string refreshToken, 
+        CancellationToken cancellationToken = default)
+    {
+        var token = await _refreshTokenRepo.GetByTokenHashAsync(
+            _refreshTokenHasher.Hash(refreshToken),
+            cancellationToken
+        );
+
+        if (token == null)
+        {
+            _logger.LogWarning("Attempted to logout with an invalid refresh token.");
+            return;
+        }
+
+        if (token.IsRevoked)
+        {
+            _logger.LogWarning(
+                "Attempted to logout with a revoked refresh token for user: {UserId}",
+                token.UserId);
+            return;
+        }
+
+        token.Revoke();
+        
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

@@ -5,7 +5,5 @@ public sealed record AuthResponseDto(
     string Username,
     string? Email,
     string AccessToken,
-    DateTimeOffset AccessTokenExpiresAtUtc,
-    string RefreshToken,
-    DateTimeOffset RefreshTokenExpiresAtUtc
+    DateTimeOffset AccessTokenExpiresAtUtc
 );

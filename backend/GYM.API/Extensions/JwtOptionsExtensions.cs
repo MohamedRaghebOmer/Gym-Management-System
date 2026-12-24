@@ -5,8 +5,16 @@ using Microsoft.Extensions.Options;
 
 namespace GYM.API.Extensions;
 
+/// <summary>
+/// Provides extension methods for configuring JWT options in the service collection.
+/// </summary>
 public static class JwtOptionsExtensions
 {
+    /// <summary>
+    /// Adds JWT configuration and key material to the service collection.
+    /// </summary>
+    /// <param name="services">The service collection to add the JWT configuration to.</param>
+    /// <returns>The updated service collection.</returns>
     public static IServiceCollection AddJwt(
         this IServiceCollection services)
     {

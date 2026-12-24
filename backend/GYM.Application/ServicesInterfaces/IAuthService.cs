@@ -5,18 +5,23 @@ namespace GYM.Application.ServicesInterfaces;
 
 public interface IAuthService
 {
-    Task<Result<AuthResponseDto>> RegisterAsync(
+    Task<Result<AuthResultDto>> RegisterAsync(
         RegisterRequestDto request,
         CancellationToken cancellationToken = default
     );
 
-    Task<Result<AuthResponseDto>> LoginAsync(
+    Task<Result<AuthResultDto>> LoginAsync(
         LoginRequestDto request,
         CancellationToken cancellationToken = default
     );
 
-    Task<Result<AuthResponseDto>> RefreshTokenAsync(
-        RefreshTokenRequestDto request,
+    Task<Result<AuthResultDto>> RefreshAsync(
+        string refreshToken,
+        CancellationToken cancellationToken = default
+    );
+
+    Task LogoutAsync(
+        string refreshToken,
         CancellationToken cancellationToken = default
     );
 }

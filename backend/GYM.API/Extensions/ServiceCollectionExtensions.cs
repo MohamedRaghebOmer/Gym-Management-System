@@ -8,7 +8,8 @@ internal static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApiServices(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services
             .AddApplication()
@@ -18,7 +19,7 @@ internal static class ServiceCollectionExtensions
             .AddApiVersioning()
             .AddJwt()
             .AddApiDatabase(configuration)
-            .AddApiCors()
+            .AddApiCors(environment)
             .AddApiRateLimiting()
             .AddApiOpenApi()
             .AddValidation()

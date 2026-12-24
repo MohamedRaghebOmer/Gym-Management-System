@@ -3,8 +3,16 @@ using Microsoft.OpenApi;
 
 namespace GYM.API.Extensions;
 
+/// <summary>
+/// Provides extension methods for configuring Swagger documentation in the service collection.
+/// </summary>
 public static class SwaggerExtensions
 {
+    /// <summary>
+    /// Adds Swagger documentation configuration to the service collection.
+    /// </summary>
+    /// <param name="services"></param>
+    /// <returns></returns>
     public static IServiceCollection AddSwaggerDocumentation(
         this IServiceCollection services)
     {
