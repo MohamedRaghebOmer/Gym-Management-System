@@ -8,7 +8,7 @@ public sealed record UserRegistrationDto(
     [property: MaxLength(Domain.Entities.User.Constants.UsernameMaxLength)]
     string Username,
     [property: Required]
-    [property: MinLength(12)]
-    [property: MaxLength(128)]
+    [property: MinLength(PasswordHelper.MinimumLength)]
+    [property: MaxLength(PasswordHelper.MaximumLength)]
     string Password
 );

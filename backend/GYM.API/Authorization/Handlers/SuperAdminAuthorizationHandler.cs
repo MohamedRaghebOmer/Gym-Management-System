@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Authorization;
 namespace GYM.API.Authorization.Handlers;
 
 /// <summary>
-/// Authorization handler for the SuperAdmin requirement.
+///     Authorization handler for the SuperAdmin requirement.
 /// </summary>
 public sealed class SuperAdminAuthorizationHandler : AuthorizationHandler<SuperAdminRequirement>
 {
     /// <summary>
-    /// Handles the authorization requirement for SuperAdmin role.
+    ///     Handles the authorization requirement for SuperAdmin role.
     /// </summary>
     /// <param name="context"></param>
     /// <param name="requirement"></param>

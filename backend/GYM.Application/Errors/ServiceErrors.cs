@@ -192,4 +192,19 @@ public static class ServiceErrors
             "Gym.NotFound",
             "The gym was not found.");
     }
+
+    public static class Password
+    {
+        public static readonly Error Required = new(
+            "Password.Required",
+            "Password is required.");
+
+        public static readonly Error TooShort = new(
+            "Password.TooShort",
+            $"Password must be at least {PasswordHelper.MinimumLength} characters long.");
+
+        public static readonly Error TooLong = new(
+            "Password.TooLong",
+            $"Password cannot exceed {PasswordHelper.MaximumLength} characters.");
+    }
 }

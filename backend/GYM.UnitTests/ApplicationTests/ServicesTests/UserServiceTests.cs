@@ -178,7 +178,7 @@ public sealed class UserServiceTests
         var dto = new UpdateUserDto
         {
             Username = "john_updated",
-            Password = "new-password",
+            Password = "new-password-123",
             IsActive = true
         };
 
@@ -235,7 +235,7 @@ public sealed class UserServiceTests
         var dto = new UpdateUserDto
         {
             Username = "john_new",
-            Password = "new-password",
+            Password = "new-password-123",
             IsActive = false
         };
 

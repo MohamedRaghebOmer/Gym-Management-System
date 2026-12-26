@@ -30,7 +30,7 @@ public sealed class PersonTests
         result.Value.GymId.Value.Should().Be(7);
         result.Value.Phone.Value.Should().Be("+1234567890");
         result.Value.Email!.Value.Should().Be("jane.doe@example.com");
-        result.Value.DateOfBirth!.Value.Should().Be(dateOfBirth.Value);
+        result.Value.DateOfBirth.Value.Should().Be(dateOfBirth.Value);
         result.Value.Gender.Should().Be(Gender.Female);
         result.Value.Address.Should().Be("123 Main Street");
         result.Value.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
@@ -44,7 +44,7 @@ public sealed class PersonTests
             "A",
             Phone.Create("+1234567890").Value,
             null,
-            null,
+            DateOfBirth.Create(DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-29))).Value,
             Gender.Male,
             null);
 
@@ -62,7 +62,7 @@ public sealed class PersonTests
             "John Doe",
             Phone.Create("+1234567890").Value,
             null,
-            null,
+            DateOfBirth.Create(DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-29))).Value,
             Gender.Male,
             new string('x', 201));
 
@@ -80,7 +80,7 @@ public sealed class PersonTests
             "Old Name",
             Phone.Create("+1234567890").Value,
             null,
-            null,
+            DateOfBirth.Create(DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-29))).Value,
             Gender.Male,
             "Old address").Value;
 
@@ -100,7 +100,7 @@ public sealed class PersonTests
         person.FullName.Should().Be("New Name");
         person.Phone.Value.Should().Be("+1987654321");
         person.Email!.Value.Should().Be("updated@example.com");
-        person.DateOfBirth!.Value.Should().Be(updatedDob.Value);
+        person.DateOfBirth.Value.Should().Be(updatedDob.Value);
         person.Gender.Should().Be(Gender.Female);
         person.Address.Should().Be("New address");
         person.UpdatedAt.Should().NotBeNull();

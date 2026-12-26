@@ -24,7 +24,7 @@ public sealed record CreatePersonDto : ICreateDto
     [EmailAddress]
     public string? Email { get; init; }
 
-    public DateOnly? DateOfBirth { get; init; }
+    [Required] public required DateOnly DateOfBirth { get; init; }
 
     [Required]
     [EnumDataType(typeof(Gender))]

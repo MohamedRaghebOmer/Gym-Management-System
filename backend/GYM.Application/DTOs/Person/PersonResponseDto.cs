@@ -7,7 +7,7 @@ public sealed record PersonResponseDto(
     string Fullname,
     string Phone,
     string? Email,
-    DateOnly? DateOfBirth,
+    DateOnly DateOfBirth,
     byte Gender,
     string? Address,
     DateTimeOffset CreatedAt)
@@ -20,7 +20,7 @@ public sealed record PersonResponseDto(
             entity.FullName,
             entity.Phone.Value,
             entity.Email?.Value,
-            entity.DateOfBirth?.Value,
+            entity.DateOfBirth.Value,
             (byte)entity.Gender,
             entity.Address,
             entity.CreatedAt);

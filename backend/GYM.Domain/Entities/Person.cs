@@ -13,7 +13,7 @@ public sealed class Person : Entity
         string fullName,
         Phone phone,
         Email? email,
-        DateOfBirth? dateOfBirth,
+        DateOfBirth dateOfBirth,
         Gender gender,
         string? address)
     {
@@ -35,7 +35,7 @@ public sealed class Person : Entity
     public string FullName { get; private set; } = null!;
     public Phone Phone { get; private set; } = default!;
     public Email? Email { get; private set; }
-    public DateOfBirth? DateOfBirth { get; private set; }
+    public DateOfBirth DateOfBirth { get; private set; } = default!;
     public Gender Gender { get; private set; }
     public string? Address { get; private set; }
     public DateTimeOffset CreatedAt { get; private init; }
@@ -50,7 +50,7 @@ public sealed class Person : Entity
         string fullName,
         Phone phone,
         Email? email,
-        DateOfBirth? dateOfBirth,
+        DateOfBirth dateOfBirth,
         Gender gender,
         string? address)
     {
@@ -81,7 +81,7 @@ public sealed class Person : Entity
         string fullName,
         Phone phone,
         Email? email,
-        DateOfBirth? dateOfBirth,
+        DateOfBirth dateOfBirth,
         Gender gender,
         string? address)
     {

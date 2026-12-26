@@ -1,6 +1,6 @@
-﻿using GYM.Application.DTOs.Authentication;
-using GYM.API.Authentication;
+﻿using GYM.API.Authentication;
 using GYM.API.Extensions;
+using GYM.Application.DTOs.Authentication;
 using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Shared;
 
@@ -95,11 +95,9 @@ internal static class AuthEndpoints
             cancellationToken);
 
         if (result.IsFailure)
-        {
             httpContext.Response.Cookies.Delete(
                 RefreshCookieOptions.Name,
                 RefreshCookieOptions.CreateDeletion(environment, configuration));
-        }
 
         return ToHttpResult(result, httpContext, environment, configuration);
     }
@@ -118,11 +116,9 @@ internal static class AuthEndpoints
                 RefreshCookieOptions.Name,
                 out var refreshToken) &&
             !string.IsNullOrWhiteSpace(refreshToken))
-        {
             await authService.LogoutAsync(
                 refreshToken,
                 cancellationToken);
-        }
 
         httpContext.Response.Cookies.Delete(
             RefreshCookieOptions.Name,

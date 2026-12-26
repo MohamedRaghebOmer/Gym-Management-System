@@ -46,6 +46,10 @@ public static class DomainErrors
 
         public static class DateOfBirth
         {
+            public static readonly Error Required = new(
+                "DateOfBirth.Required",
+                "Date of birth is required.");
+
             public static readonly Error InFuture = new(
                 "DateOfBirth.InFuture",
                 "Date of birth cannot be in the future.");

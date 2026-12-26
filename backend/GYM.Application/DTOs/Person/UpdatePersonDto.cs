@@ -20,7 +20,7 @@ public sealed record UpdatePersonDto : IUpdateDto
     [EmailAddress]
     public string? Email { get; init; }
 
-    public DateOnly? DateOfBirth { get; init; }
+    [Required] public required DateOnly DateOfBirth { get; init; }
 
     [Required]
     [EnumDataType(typeof(Gender))]

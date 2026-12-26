@@ -16,6 +16,9 @@ public sealed record DateOfBirth
 
     public static Result<DateOfBirth> Create(DateOnly value)
     {
+        if (value == default)
+            return Result.Failure<DateOfBirth>(DomainErrors.ValueObjects.DateOfBirth.Required);
+
         // Check if the given date is in the future
         if (value > DateOnly.FromDateTime(DateTime.UtcNow))
             return Result.Failure<DateOfBirth>(DomainErrors.ValueObjects.DateOfBirth.InFuture);

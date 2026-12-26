@@ -1154,7 +1154,7 @@ public sealed class WorkoutPlanServiceTests
             "John Doe",
             null!,
             null,
-            null,
+            DateOfBirth.Create(new DateOnly(1990, 1, 1)).Value,
             ValidGender,
             null);
 

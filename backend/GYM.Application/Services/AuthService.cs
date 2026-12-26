@@ -72,12 +72,8 @@ public sealed class AuthService : IAuthService
             if (emailExists) errors.Add(ServiceErrors.AuthService.EmailAlreadyExists);
         }
 
-        Result<DateOfBirth>? dateOfBirthResult = null;
-        if (request.Person.DateOfBirth.HasValue)
-        {
-            dateOfBirthResult = DateOfBirth.Create(request.Person.DateOfBirth.Value);
-            if (dateOfBirthResult.IsFailure) errors.Add(dateOfBirthResult.Error);
-        }
+        var dateOfBirthResult = DateOfBirth.Create(request.Person.DateOfBirth);
+        if (dateOfBirthResult.IsFailure) errors.Add(dateOfBirthResult.Error);
 
         var usernameResult = Username.Create(request.User.Username);
         if (usernameResult.IsFailure)
@@ -93,6 +89,11 @@ public sealed class AuthService : IAuthService
 
             if (usernameExists) errors.Add(ServiceErrors.AuthService.UsernameAlreadyExists);
         }
+
+        // Validate password
+        var passwordValidationError = PasswordHelper.Validate(request.User.Password);
+        if (passwordValidationError != Error.None)
+            errors.Add(passwordValidationError);
 
         if (errors.Count > 0)
             return Result.Failure<AuthResultDto>(new ValidationErrors(errors.ToArray()));
@@ -117,7 +118,7 @@ public sealed class AuthService : IAuthService
                 request.Person.FullName,
                 phoneResult.Value,
                 emailResult?.Value,
-                dateOfBirthResult?.Value,
+                dateOfBirthResult.Value,
                 request.Person.Gender,
                 request.Person.Address);
 
@@ -384,7 +385,7 @@ public sealed class AuthService : IAuthService
     }
 
     public async Task LogoutAsync(
-        string refreshToken, 
+        string refreshToken,
         CancellationToken cancellationToken = default)
     {
         var token = await _refreshTokenRepo.GetByTokenHashAsync(
@@ -407,7 +408,7 @@ public sealed class AuthService : IAuthService
         }
 
         token.Revoke();
-        
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

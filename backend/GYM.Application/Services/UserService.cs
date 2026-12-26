@@ -56,11 +56,16 @@ public sealed class UserService :
             if (roleIdResult.IsFailure)
                 errors.Add(roleIdResult.Error);
 
+            // Validate username through the Username value object
             var usernameResult = Username.Create(dto.Username);
             if (usernameResult.IsFailure)
                 errors.Add(usernameResult.Error);
 
-            // Validate username/password via domain create later
+            // Validate password
+            var passwordValidationError = PasswordHelper.Validate(dto.Password);
+            if (passwordValidationError != Error.None)
+                errors.Add(passwordValidationError);
+
             // Check existence of person and role
             if (personIdResult.IsSuccess)
             {
@@ -150,6 +155,11 @@ public sealed class UserService :
             var usernameResult = Username.Create(dto.Username);
             if (usernameResult.IsFailure)
                 errors.Add(usernameResult.Error);
+
+            // Validate password
+            var passwordValidationError = PasswordHelper.Validate(dto.Password);
+            if (passwordValidationError != Error.None)
+                errors.Add(passwordValidationError);
 
             if (errors.Count > 0)
                 return Result.Failure(new ValidationErrors(errors.ToArray()));

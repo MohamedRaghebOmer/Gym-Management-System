@@ -47,9 +47,7 @@ internal static class RefreshCookieOptions
         if (bool.TryParse(
                 configuration["RefreshCookie:Secure"],
                 out var configuredSecure))
-        {
             return configuredSecure;
-        }
 
         return true;
     }

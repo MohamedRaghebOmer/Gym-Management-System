@@ -90,7 +90,7 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
                 value => Email.FromDatabase(value));
 
         builder.Property(p => p.DateOfBirth)
-            .IsRequired(false)
+            .IsRequired()
             .HasColumnType("date")
             .HasColumnName(nameof(Person.DateOfBirth))
             .HasConversion(

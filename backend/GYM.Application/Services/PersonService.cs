@@ -72,19 +72,15 @@ public sealed class PersonService
                 }
             }
 
-            Result<DateOfBirth>? dateOfBirthResult = null;
-            if (dto.DateOfBirth is not null)
+            var dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth);
+            if (dateOfBirthResult.IsFailure)
             {
-                dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth.Value);
-                if (dateOfBirthResult.IsFailure)
-                {
-                    _logger.LogWarning("Failed to create Person: Invalid Date of Birth {dto.DateOfBirth}",
-                        dto.DateOfBirth);
-                    if (dateOfBirthResult.Error is ValidationErrors ve)
-                        errors.AddRange(ve.Errors);
-                    else
-                        errors.Add(dateOfBirthResult.Error);
-                }
+                _logger.LogWarning("Failed to create Person: Invalid Date of Birth {dto.DateOfBirth}",
+                    dto.DateOfBirth);
+                if (dateOfBirthResult.Error is ValidationErrors ve)
+                    errors.AddRange(ve.Errors);
+                else
+                    errors.Add(dateOfBirthResult.Error);
             }
 
             var validateResult = Person.Validate(dto.FullName, dto.Gender, dto.Address);
@@ -108,7 +104,7 @@ public sealed class PersonService
                 dto.FullName,
                 phoneResult.Value,
                 emailResult?.Value,
-                dateOfBirthResult?.Value,
+                dateOfBirthResult.Value,
                 dto.Gender,
                 dto.Address);
 
@@ -174,17 +170,13 @@ public sealed class PersonService
                 }
             }
 
-            Result<DateOfBirth>? dateOfBirthResult = null;
-            if (dto.DateOfBirth is not null)
+            var dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth);
+            if (dateOfBirthResult.IsFailure)
             {
-                dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth.Value);
-                if (dateOfBirthResult.IsFailure)
-                {
-                    if (dateOfBirthResult.Error is ValidationErrors ve)
-                        errors.AddRange(ve.Errors);
-                    else
-                        errors.Add(dateOfBirthResult.Error);
-                }
+                if (dateOfBirthResult.Error is ValidationErrors ve)
+                    errors.AddRange(ve.Errors);
+                else
+                    errors.Add(dateOfBirthResult.Error);
             }
 
             var validateResult = Person.Validate(dto.FullName, dto.Gender, dto.Address);
@@ -214,7 +206,7 @@ public sealed class PersonService
                 dto.FullName,
                 phoneResult.Value,
                 emailResult?.Value,
-                dateOfBirthResult?.Value,
+                dateOfBirthResult.Value,
                 dto.Gender,
                 dto.Address);
             if (personResult.IsFailure)

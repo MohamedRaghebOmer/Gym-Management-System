@@ -16,7 +16,7 @@ public sealed record PersonRegistrationDto(
     [property: EmailAddress]
     [property: MaxLength(Domain.Entities.Person.Constants.EmailMaxLength)]
     string? Email,
-    DateOnly? DateOfBirth,
+    [property: Required] DateOnly DateOfBirth,
     [property: Required]
     [property: EnumDataType(typeof(Gender))]
     Gender Gender,
