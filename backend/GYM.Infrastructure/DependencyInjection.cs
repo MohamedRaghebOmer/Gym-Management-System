@@ -1,24 +1,31 @@
-﻿using GYM.Application.Abstractions;
+﻿using GYM.Application.Abstractions.Caching;
+using GYM.Application.Abstractions.Hashing;
 using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Repositories;
 using GYM.Infrastructure.Abstractions;
 using GYM.Infrastructure.Repositories;
-using GYM.Infrastructure.Services;
+using GYM.Infrastructure.Services.Auth;
+using GYM.Infrastructure.Services.Caching;
+using GYM.Infrastructure.Services.Hashing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 
 namespace GYM.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // =========== Repositories ===========
         services.AddScoped<IPersonRepository, PersonRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
-        services.AddScoped<IPasswordHasher, BCryptHasher>();
-        services.AddScoped<IRefreshTokenHasher, Sha256RefreshTokenHasher>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IGymRepository, GymRepository>();
         services.AddScoped<IExerciseRepository, ExerciseRepository>();
@@ -31,7 +38,29 @@ public static class DependencyInjection
         services.AddScoped<IWorkoutPlanRepository, WorkoutPlanRepository>();
         services.AddScoped<IWorkoutPlanExerciseRepository, WorkoutPlanExerciseRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        // =========== Services ===========
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IRefreshTokenHasher, Sha256RefreshTokenHasher>();
+        services.AddScoped<IPasswordHasher, BCryptHasher>();
+
+        // =========== Redis ===========
+
+        services.AddHybridCache();
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration =
+                configuration.GetConnectionString("Redis");
+
+            options.InstanceName = "GYM:";
+        });
+
+        services.AddSingleton<IConnectionMultiplexer>(_ =>
+            ConnectionMultiplexer.Connect(
+                configuration.GetConnectionString("Redis")!));
+
+        services.AddScoped<ICacheService, CacheService>();
+        services.AddSingleton<IRedisService, RedisService>();
 
         return services;
     }

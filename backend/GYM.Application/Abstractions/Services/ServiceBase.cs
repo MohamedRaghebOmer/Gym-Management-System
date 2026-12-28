@@ -1,4 +1,5 @@
-﻿using GYM.Application.Errors;
+﻿using GYM.Application.Abstractions.DTOs;
+using GYM.Application.Errors;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Errors;
 using GYM.Domain.Primitives;
@@ -6,7 +7,7 @@ using GYM.Domain.Shared;
 using GYM.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
 
-namespace GYM.Application.Abstractions;
+namespace GYM.Application.Abstractions.Services;
 
 public abstract class ServiceBase<TEntity, TResponseDto, TCreateDto, TUpdateDto>
     : IService<TEntity, TResponseDto, TCreateDto, TUpdateDto>

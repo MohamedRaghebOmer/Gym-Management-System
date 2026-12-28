@@ -1,8 +1,8 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Hashing;
 
-namespace GYM.Infrastructure.Services;
+namespace GYM.Infrastructure.Services.Hashing;
 
 public sealed class Sha256RefreshTokenHasher : IRefreshTokenHasher
 {

@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.DTOs;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.Errors;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Errors;

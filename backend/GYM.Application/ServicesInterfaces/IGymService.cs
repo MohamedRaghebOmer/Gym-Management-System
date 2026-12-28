@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.Gym;
 using GYM.Domain.Entities;
 

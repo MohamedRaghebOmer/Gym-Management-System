@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.DTOs;
 using GYM.Domain.Enums;
 
 namespace GYM.Application.DTOs.Payment;

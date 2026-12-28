@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.Payment;
 using GYM.Domain.Entities;
 

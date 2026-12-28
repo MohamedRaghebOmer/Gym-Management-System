@@ -1,4 +1,4 @@
-﻿using GYM.Application.Abstractions;
+﻿using GYM.Application.Abstractions.DTOs;
 
 namespace GYM.Application.DTOs.Person;
 

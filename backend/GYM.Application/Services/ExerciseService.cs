@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.Exercise;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;

@@ -1,4 +1,5 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Hashing;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.User;
 using GYM.Application.Errors;
 using GYM.Application.Helpers;

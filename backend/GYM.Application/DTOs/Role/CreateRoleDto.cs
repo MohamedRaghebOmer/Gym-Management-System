@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.DTOs;
 
 namespace GYM.Application.DTOs.Role;
 

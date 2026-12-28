@@ -2,7 +2,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Hashing;
 using GYM.Application.DTOs.Tokens;
 using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Entities;
@@ -10,7 +10,7 @@ using GYM.Infrastructure.Authentication.JWT;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 
-namespace GYM.Infrastructure.Services;
+namespace GYM.Infrastructure.Services.Auth;
 
 public sealed class TokenService : ITokenService
 {

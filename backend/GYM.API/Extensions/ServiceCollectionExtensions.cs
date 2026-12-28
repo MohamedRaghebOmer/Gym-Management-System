@@ -13,7 +13,7 @@ internal static class ServiceCollectionExtensions
     {
         services
             .AddApplication()
-            .AddInfrastructure()
+            .AddInfrastructure(configuration)
             .AddApiAuthentication()
             .AddApiAuthorization()
             .AddApiVersioning()

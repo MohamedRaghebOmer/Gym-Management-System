@@ -1,4 +1,4 @@
-﻿namespace GYM.Application.Abstractions;
+﻿namespace GYM.Application.Abstractions.Hashing;
 
 public interface IRefreshTokenHasher
 {

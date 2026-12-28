@@ -1,5 +1,4 @@
-﻿using GYM.Application.Abstractions;
-using GYM.Application.DTOs.Authentication;
+﻿using GYM.Application.DTOs.Authentication;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Abstractions;
@@ -10,6 +9,7 @@ using GYM.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using GYM.Application.Helpers;
+using GYM.Application.Abstractions.Hashing;
 
 
 namespace GYM.Application.Services;

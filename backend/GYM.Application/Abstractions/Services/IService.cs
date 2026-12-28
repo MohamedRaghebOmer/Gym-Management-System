@@ -1,7 +1,8 @@
-﻿using GYM.Domain.Primitives;
+﻿using GYM.Application.Abstractions.DTOs;
+using GYM.Domain.Primitives;
 using GYM.Domain.Shared;
 
-namespace GYM.Application.Abstractions;
+namespace GYM.Application.Abstractions.Services;
 
 public interface IService<TEntity, TResponseDto, in TCreateDto, in TUpdateDto>
     where TEntity : Entity
