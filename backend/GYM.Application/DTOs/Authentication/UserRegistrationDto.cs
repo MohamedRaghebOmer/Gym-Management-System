@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using GYM.Application.Helpers;
 
 namespace GYM.Application.DTOs.Authentication;
 

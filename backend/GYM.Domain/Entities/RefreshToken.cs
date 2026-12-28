@@ -10,11 +10,13 @@ public sealed class RefreshToken : Entity
     private RefreshToken(
         Id userId,
         string tokenHash,
-        DateTimeOffset expiresAt)
+        DateTimeOffset expiresAt,
+        bool rememberMe)
     {
         UserId = userId;
         TokenHash = tokenHash;
         ExpiresAt = expiresAt;
+        RememberMe = rememberMe;
         CreatedAt = DateTimeOffset.UtcNow;
     }
 
@@ -27,6 +29,7 @@ public sealed class RefreshToken : Entity
     public string? ReplacedByTokenHash { get; private set; }
     public DateTimeOffset CreatedAt { get; private init; }
     public DateTimeOffset ExpiresAt { get; private set; }
+    public bool RememberMe { get; private set; }
     public bool IsRevoked { get; private set; }
     public DateTimeOffset? RevokedAt { get; private set; }
     public Guid Version { get; private set; } = Guid.NewGuid();
@@ -36,7 +39,8 @@ public sealed class RefreshToken : Entity
     public static Result<RefreshToken> Create(
         Id userId,
         string tokenHash,
-        DateTimeOffset expiresAt)
+        DateTimeOffset expiresAt,
+        bool rememberMe = true)
     {
         tokenHash = string.IsNullOrWhiteSpace(tokenHash)
             ? string.Empty
@@ -49,7 +53,7 @@ public sealed class RefreshToken : Entity
         if (result.IsFailure)
             return Result.Failure<RefreshToken>(result.Error);
 
-        return new RefreshToken(userId, tokenHash, expiresAt);
+        return new RefreshToken(userId, tokenHash, expiresAt, rememberMe);
     }
 
     public Result Revoke(string? replacedByTokenHash = null)

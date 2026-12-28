@@ -16,7 +16,7 @@ partial class GymDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226125522_RequirePersonDateOfBirth";
+    public override string LastMigrationId => "20261228015654_PersistRefreshTokenRememberMe";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -454,6 +454,13 @@ partial class GymDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsRevoked")
                     .HasColumnType("boolean")
                     .HasColumnName("IsRevoked");
+
+                b.Property<bool>("RememberMe")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasSentinel(true)
+                    .HasColumnName("RememberMe");
 
                 b.Property<string>("ReplacedByTokenHash")
                     .HasMaxLength(64)

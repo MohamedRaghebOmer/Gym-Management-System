@@ -141,7 +141,9 @@ internal static class AuthEndpoints
                 RefreshCookieOptions.Create(
                     environment,
                     configuration,
-                    result.Value.RefreshTokenExpiresAtUtc));
+                    result.Value.RememberMe
+                        ? result.Value.RefreshTokenExpiresAtUtc
+                        : null));
 
             return Results.Ok(result.Value.Response);
         }

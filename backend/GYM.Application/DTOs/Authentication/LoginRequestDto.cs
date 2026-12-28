@@ -8,5 +8,6 @@ public sealed record LoginRequestDto(
     string Identifier,
     [property: Required]
     [property: MaxLength(128)]
-    string Password
+    string Password,
+    bool RememberMe = false
 );

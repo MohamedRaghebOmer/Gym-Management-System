@@ -1,6 +1,8 @@
 ﻿using GYM.Application.Errors;
 using GYM.Domain.Shared;
 
+namespace GYM.Application.Helpers;
+
 internal static class PasswordHelper
 {
     public const int MinimumLength = 15;

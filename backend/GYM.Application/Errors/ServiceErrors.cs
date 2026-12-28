@@ -1,4 +1,5 @@
-﻿using GYM.Domain.Shared;
+﻿using GYM.Application.Helpers;
+using GYM.Domain.Shared;
 
 namespace GYM.Application.Errors;
 

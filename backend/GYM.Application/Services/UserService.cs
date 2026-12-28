@@ -1,6 +1,7 @@
 using GYM.Application.Abstractions;
 using GYM.Application.DTOs.User;
 using GYM.Application.Errors;
+using GYM.Application.Helpers;
 using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Entities;

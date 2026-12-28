@@ -74,6 +74,12 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
             .IsRequired()
             .HasColumnName(nameof(RefreshToken.IsRevoked));
 
+        builder.Property(rt => rt.RememberMe)
+            .IsRequired()
+            .HasDefaultValue(true)
+            .HasSentinel(true)
+            .HasColumnName(nameof(RefreshToken.RememberMe));
+
         builder.Property(rt => rt.Version)
             .IsRequired()
             .HasColumnType("uuid")

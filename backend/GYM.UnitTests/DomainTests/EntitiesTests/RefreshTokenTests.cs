@@ -51,6 +51,21 @@ public sealed class RefreshTokenTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Create_RememberMe_PreservesValue(bool rememberMe)
+    {
+        var result = RefreshToken.Create(
+            UserId,
+            "valid-token",
+            FutureExpiry,
+            rememberMe);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.RememberMe.Should().Be(rememberMe);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("   ")]
     public void Create_TokenIsEmpty_ReturnsValidationFailure(string token)

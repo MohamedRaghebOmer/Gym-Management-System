@@ -9,6 +9,8 @@ using GYM.Domain.Shared;
 using GYM.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using GYM.Application.Helpers;
+
 
 namespace GYM.Application.Services;
 
@@ -170,7 +172,8 @@ public sealed class AuthService : IAuthService
             var createRefreshTokenResult = RefreshToken.Create(
                 createUserResult.Value.Id,
                 _refreshTokenHasher.Hash(generatedRefreshToken.Value),
-                generatedRefreshToken.ExpiresAtUtc
+                generatedRefreshToken.ExpiresAtUtc,
+                true
             );
 
             if (createRefreshTokenResult.IsFailure)
@@ -192,7 +195,8 @@ public sealed class AuthService : IAuthService
                     generatedAccessToken.Value,
                     generatedAccessToken.ExpiresAtUtc),
                 generatedRefreshToken.Value,
-                generatedRefreshToken.ExpiresAtUtc));
+                generatedRefreshToken.ExpiresAtUtc,
+                true));
         }
         catch (Exception e)
         {
@@ -246,7 +250,8 @@ public sealed class AuthService : IAuthService
         var createRefreshTokenResult = RefreshToken.Create(
             user.Id,
             _refreshTokenHasher.Hash(generatedRefreshToken.Value),
-            generatedRefreshToken.ExpiresAtUtc
+            generatedRefreshToken.ExpiresAtUtc,
+            request.RememberMe
         );
 
         if (createRefreshTokenResult.IsFailure)
@@ -266,7 +271,8 @@ public sealed class AuthService : IAuthService
                 generatedAccessToken.Value,
                 generatedAccessToken.ExpiresAtUtc),
             generatedRefreshToken.Value,
-            generatedRefreshToken.ExpiresAtUtc));
+            generatedRefreshToken.ExpiresAtUtc,
+            request.RememberMe));
     }
 
     public async Task<Result<AuthResultDto>> RefreshAsync(
@@ -332,7 +338,8 @@ public sealed class AuthService : IAuthService
         var createRefreshTokenResult = RefreshToken.Create(
             user.Id,
             newRefreshTokenHash,
-            generatedRefreshToken.ExpiresAtUtc
+            generatedRefreshToken.ExpiresAtUtc,
+            token.RememberMe
         );
 
         if (createRefreshTokenResult.IsFailure)
@@ -381,7 +388,8 @@ public sealed class AuthService : IAuthService
                 generatedAccessToken.Value,
                 generatedAccessToken.ExpiresAtUtc),
             generatedRefreshToken.Value,
-            generatedRefreshToken.ExpiresAtUtc));
+            generatedRefreshToken.ExpiresAtUtc,
+            token.RememberMe));
     }
 
     public async Task LogoutAsync(
