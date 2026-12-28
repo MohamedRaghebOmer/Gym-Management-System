@@ -9,6 +9,8 @@ import {
   type SubmitEvent,
 } from "react";
 
+import { type LoginMethod, type LoginFormValues } from "../types/auth.types";
+
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import GoogleIcon from "@mui/icons-material/Google";
 import LockOutlined from "@mui/icons-material/LockOutlined";
@@ -39,15 +41,6 @@ import { alpha, styled, type SxProps, type Theme } from "@mui/material/styles";
 // ==========================================
 // Types
 // ==========================================
-
-export type LoginMethod = "username" | "email";
-
-export interface LoginFormValues {
-  method: LoginMethod;
-  identifier: string;
-  password: string;
-  rememberMe: boolean;
-}
 
 type FormErrors = Partial<Record<"identifier" | "password", string>>;
 

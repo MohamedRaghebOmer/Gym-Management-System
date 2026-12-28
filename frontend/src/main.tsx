@@ -9,11 +9,14 @@ import "@fontsource/inter/700.css";
 import App from "./App";
 
 import AppThemeProvider from "./app/providers/ThemeProvider";
+import { AuthProvider } from "./context/AuthProvider";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <AppThemeProvider>
-      <App />
-    </AppThemeProvider>
+    <AuthProvider>
+      <AppThemeProvider>
+        <App />
+      </AppThemeProvider>
+    </AuthProvider>
   </React.StrictMode>,
 );
