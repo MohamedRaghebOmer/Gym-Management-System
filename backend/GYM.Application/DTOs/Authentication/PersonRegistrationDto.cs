@@ -13,9 +13,10 @@ public sealed record PersonRegistrationDto(
     [property: MinLength(Domain.Entities.Person.Constants.PhoneMinLength)]
     [property: MaxLength(Domain.Entities.Person.Constants.PhoneMaxLength)]
     string Phone,
+    [property: Required]
     [property: EmailAddress]
     [property: MaxLength(Domain.Entities.Person.Constants.EmailMaxLength)]
-    string? Email,
+    string Email,
     [property: Required] DateOnly DateOfBirth,
     [property: Required]
     [property: EnumDataType(typeof(Gender))]

@@ -3,7 +3,9 @@ import { logout } from "../../auth/api/auth.api";
 
 function LogoutButtonClick() {
   logout();
-  window.location.reload();
+  setTimeout(() => {
+    window.location.reload();
+  }, 500);
 }
 
 export default function DashboardPage() {

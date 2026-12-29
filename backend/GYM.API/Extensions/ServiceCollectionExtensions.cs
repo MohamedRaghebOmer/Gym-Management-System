@@ -17,7 +17,7 @@ internal static class ServiceCollectionExtensions
             .AddApiAuthentication()
             .AddApiAuthorization()
             .AddApiVersioning()
-            .AddJwt()
+            .AddJwt(configuration)
             .AddApiDatabase(configuration)
             .AddApiCors(environment)
             .AddApiRateLimiting()

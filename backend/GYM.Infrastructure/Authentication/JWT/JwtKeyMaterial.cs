@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
 namespace GYM.Infrastructure.Authentication.JWT;
@@ -43,22 +44,22 @@ public sealed class JwtKeyMaterial : IDisposable
         _publicRsa.Dispose();
     }
 
-    public static JwtKeyMaterial Load(JwtOptions options)
+    public static JwtKeyMaterial Load(
+        JwtOptions options,
+        IConfiguration configuration)
     {
         var privateRsa = RSA.Create();
         RSA? publicRsa = null;
 
         try
         {
-            var privateKeyBase64 = Environment.GetEnvironmentVariable(
-                                       "JWT_PRIVATE_KEY_BASE64")
+            var privateKeyBase64 = configuration["JWT:PRIVATE_KEY:BASE64"]
                                    ?? throw new InvalidOperationException(
-                                       "JWT private key environment variable is missing.");
+                                       "JWT private key configuration is missing.");
 
-            var publicKeyBase64 = Environment.GetEnvironmentVariable(
-                                      "JWT_PUBLIC_KEY_BASE64")
+            var publicKeyBase64 = configuration["JWT:PUBLIC:KEY:BASE64"]
                                   ?? throw new InvalidOperationException(
-                                      "JWT public key environment variable is missing.");
+                                      "JWT public key configuration is missing.");
 
             var privateKey = Encoding.UTF8.GetString(
                 Convert.FromBase64String(privateKeyBase64));

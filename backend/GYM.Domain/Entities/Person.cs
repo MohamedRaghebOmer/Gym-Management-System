@@ -21,6 +21,7 @@ public sealed class Person : Entity
         FullName = fullName;
         Phone = phone;
         Email = email;
+        EmailVerified = email is null;
         DateOfBirth = dateOfBirth;
         Gender = gender;
         Address = address;
@@ -35,6 +36,7 @@ public sealed class Person : Entity
     public string FullName { get; private set; } = null!;
     public Phone Phone { get; private set; } = default!;
     public Email? Email { get; private set; }
+    public bool EmailVerified { get; private set; }
     public DateOfBirth DateOfBirth { get; private set; } = default!;
     public Gender Gender { get; private set; }
     public string? Address { get; private set; }
@@ -100,11 +102,29 @@ public sealed class Person : Entity
 
         FullName = fullName;
         Phone = phone;
+
+        if (Email != email)
+            EmailVerified = email is null;
+
         Email = email;
         DateOfBirth = dateOfBirth;
         Gender = gender;
         Address = address;
         UpdatedAt = DateTimeOffset.UtcNow;
+
+        return Result.Success();
+    }
+
+    public Result VerifyEmail(DateTimeOffset now)
+    {
+        if (Email is null || EmailVerified)
+        {
+            return Result.Failure(
+                DomainErrors.Entities.Person.EmailVerification.InvalidOrExpired);
+        }
+
+        EmailVerified = true;
+        UpdatedAt = now.ToUniversalTime();
 
         return Result.Success();
     }
@@ -152,6 +172,9 @@ public sealed class Person : Entity
 
         public const int EmailMaxLength = Email.MaxLength;
         public const int MaxAge = DateOfBirth.MaxAge;
+
+        public static readonly TimeSpan EmailVerificationTokenLifetime =
+            TimeSpan.FromMinutes(30);
 
         public const int AddressMaxLength = 200;
     }

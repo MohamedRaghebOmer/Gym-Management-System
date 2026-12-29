@@ -31,6 +31,8 @@ import type { RegisterRequest } from "../types/auth.types";
 import { Gender } from "../../../types/types";
 
 interface RegisterFormProps {
+  email: string;
+  registrationToken: string;
   onSubmit: (values: RegisterRequest) => Promise<void> | void;
 }
 
@@ -104,7 +106,11 @@ function validateStepOne(values: RegisterFormValues): FormErrors {
     errors.phone = "Use international format, for example +1234567890";
   }
 
-  if (values.email.trim() && !EMAIL_REGEX.test(values.email.trim())) {
+  if (!values.email.trim()) {
+    errors.email = "Email is required";
+  } else if (values.email.trim().length > 320) {
+    errors.email = "Email cannot exceed 320 characters";
+  } else if (!EMAIL_REGEX.test(values.email.trim())) {
     errors.email = "Enter a valid email address";
   }
 
@@ -256,9 +262,16 @@ function getProblemDetails(error: unknown): {
   };
 }
 
-export default function RegisterForm({ onSubmit }: RegisterFormProps) {
+export default function RegisterForm({
+  email,
+  registrationToken,
+  onSubmit,
+}: RegisterFormProps) {
   const [step, setStep] = useState<1 | 2>(1);
-  const [values, setValues] = useState<RegisterFormValues>(INITIAL_VALUES);
+  const [values, setValues] = useState<RegisterFormValues>(() => ({
+    ...INITIAL_VALUES,
+    email,
+  }));
   const [attempted, setAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverFieldErrors, setServerFieldErrors] = useState<FormErrors>({});
@@ -332,10 +345,12 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
     setIsSubmitting(true);
     try {
       await onSubmit({
+        registrationToken,
+        acceptTerms: values.terms,
         person: {
           fullName: values.fullName.trim(),
           phone: values.phone.trim(),
-          email: values.email.trim() || undefined,
+          email: values.email.trim(),
           dateOfBirth: values.dateOfBirth,
           gender: values.gender as 0 | 1,
           address: values.address.trim() || undefined,
@@ -414,10 +429,10 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
             variant="h1"
             sx={{ fontSize: { xs: 30, sm: 38 } }}
           >
-            Create your account
+            Complete your account
           </Typography>
           <Typography sx={{ mt: 0.5, color: "text.secondary" }}>
-            Set up your gym administration account.
+            Your email is verified. Add your profile details to continue.
           </Typography>
         </Box>
 
@@ -515,14 +530,16 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
               />
               <TextField
                 label="Email"
+                required
                 value={values.email}
-                onChange={handleChange("email")}
                 type="email"
                 error={Boolean(visibleErrors.email)}
-                helperText={visibleErrors.email}
+                helperText={
+                  visibleErrors.email || "Verified email address"
+                }
                 fullWidth
                 autoComplete="email"
-                disabled={isSubmitting}
+                slotProps={{ input: { readOnly: true } }}
                 sx={fieldSx}
               />
             </Stack>

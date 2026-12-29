@@ -17,12 +17,14 @@ internal sealed class PersonRepository : Repository<Person>, IPersonRepository
         _dbContext = dbContext;
     }
 
-    public Task<bool> EmailExists(
+    public Task<bool?> GetEmailVerificationStatusAsync(
         Email personEmail,
         CancellationToken cancellationToken = default)
     {
-        return _dbContext.People.AnyAsync(
-            p => p.Email == personEmail,
-            cancellationToken);
+        return _dbContext.People
+            .Where(person => person.Email == personEmail)
+            .Select(person => (bool?)person.EmailVerified)
+            .SingleOrDefaultAsync(
+                cancellationToken);
     }
 }

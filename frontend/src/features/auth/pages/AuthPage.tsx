@@ -47,7 +47,7 @@ export default function AuthPage() {
 
           navigate(from, { replace: true });
         }}
-        onContinueWithEmail={() => {}}
+        onContinueWithEmail={() => navigate("/register")}
         onGoogleSignIn={() => {}}
       />
     </AuthBackground>

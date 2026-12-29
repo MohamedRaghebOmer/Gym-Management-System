@@ -2,6 +2,7 @@ import { createContext } from "react";
 
 import type {
   AuthResponse,
+  InitiateRegistrationResponse,
   LoginRequest,
   RegisterRequest,
 } from "../features/auth/types/auth.types";
@@ -15,7 +16,8 @@ export interface AuthContextValue {
   isLoading: boolean;
 
   signIn: (request: LoginRequest) => Promise<void>;
-  register: (request: RegisterRequest) => Promise<void>;
+  startRegistration: (email: string) => Promise<InitiateRegistrationResponse>;
+  completeRegistration: (request: RegisterRequest) => Promise<void>;
 
   signOut: () => Promise<void>;
 }

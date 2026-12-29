@@ -6,7 +6,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { login, logout, register } from "../features/auth/api/auth.api";
+import {
+  completeRegistration,
+  initiateRegistration,
+  login,
+  logout,
+} from "../features/auth/api/auth.api";
 import { refreshSession } from "../features/auth/api/refresh-session";
 
 import type {
@@ -117,10 +122,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // ---------- Register ----------
 
-  const registerAccount = useCallback(
-    async (request: RegisterRequest) => {
-      const response = await register(request);
+  const startRegistration = useCallback(
+    async (email: string) => {
+      return await initiateRegistration(email);
+    },
+    [],
+  );
 
+  const completeRegistrationAccount = useCallback(
+    async (request: RegisterRequest) => {
+      const response = await completeRegistration(request);
       applySession(response);
     },
     [applySession],
@@ -148,10 +159,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: user !== null,
       isLoading,
       signIn,
-      register: registerAccount,
+      startRegistration,
+      completeRegistration: completeRegistrationAccount,
       signOut,
     }),
-    [user, accessToken, isLoading, signIn, registerAccount, signOut],
+    [
+      user,
+      accessToken,
+      isLoading,
+      signIn,
+      startRegistration,
+      completeRegistrationAccount,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

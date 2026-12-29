@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type SubmitEvent,
 } from "react";
+import axios from "axios";
 
 import { type LoginMethod, type LoginFormValues } from "../types/auth.types";
 
@@ -185,10 +186,29 @@ function validate({
   return errors;
 }
 
-const getErrorMessage = (error: unknown) =>
-  error instanceof Error && error.message
+const getErrorMessage = (error: unknown) => {
+  if (axios.isAxiosError(error)) {
+    const responseData: unknown = error.response?.data;
+
+    if (typeof responseData === "string" && responseData.trim()) {
+      return responseData;
+    }
+
+    if (responseData && typeof responseData === "object") {
+      const problem = responseData as { detail?: unknown; title?: unknown };
+      if (typeof problem.detail === "string" && problem.detail.trim()) {
+        return problem.detail;
+      }
+      if (typeof problem.title === "string" && problem.title.trim()) {
+        return problem.title;
+      }
+    }
+  }
+
+  return error instanceof Error && error.message
     ? error.message
     : "Something went wrong. Please try again.";
+};
 
 // ==========================================
 // Field Config

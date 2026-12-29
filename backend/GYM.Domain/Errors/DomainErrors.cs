@@ -112,6 +112,25 @@ public static class DomainErrors
                     $"Address cannot be longer than {Domain.Entities.Person.Constants.AddressMaxLength} characters.");
             }
 
+            public static class EmailVerification
+            {
+                public static readonly Error EmailRequired = new(
+                    "Person.EmailVerification.EmailRequired",
+                    "An email address is required for verification.");
+
+                public static readonly Error InvalidOrExpired = new(
+                    "Person.EmailVerification.InvalidOrExpired",
+                    "The verification link is invalid or has expired.");
+
+                public static readonly Error ResendTooSoon = new(
+                    "Person.EmailVerification.ResendTooSoon",
+                    "Wait before requesting another verification link.");
+
+                public static readonly Error ResendLimitExceeded = new(
+                    "Person.EmailVerification.ResendLimitExceeded",
+                    "The verification link resend limit has been reached.");
+            }
+
             public static class Gender
             {
                 public static readonly Error Invalid = new(

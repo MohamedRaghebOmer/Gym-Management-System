@@ -29,6 +29,10 @@ public interface IUserRepository : IRepository<User>
         CancellationToken cancellationToken = default,
         params Expression<Func<User, object>>[] includes);
 
+    Task<User?> GetByEmailForVerificationAsync(
+        Email email,
+        CancellationToken cancellationToken = default);
+
     Task<bool> UsernameExists(
         Username username,
         CancellationToken cancellationToken = default);

@@ -103,4 +103,82 @@ public interface IRedisService
         string key,
         string expectedValue,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Atomically increments a counter while it remains below the specified limit.
+    /// The counter expires after the specified duration from its first increment.
+    /// </summary>
+    /// <param name="key">The Redis counter key.</param>
+    /// <param name="limit">The maximum number of allowed increments.</param>
+    /// <param name="expiration">The counter lifetime from its first increment.</param>
+    /// <param name="cancellationToken">A token used to cancel the operation.</param>
+    /// <returns>True when the counter was incremented; otherwise, false.</returns>
+    Task<bool> TryIncrementIfBelowLimitAsync(
+        string key,
+        int limit,
+        TimeSpan expiration,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Stores a verification token and invalidates the previously issued token
+    /// for the same person.
+    /// </summary>
+    /// <param name="personId">The person associated with the token.</param>
+    /// <param name="tokenHash">The hash used to look up the token.</param>
+    /// <param name="emailHash">A hash of the email address verified by this token.</param>
+    /// <param name="expiration">The token lifetime.</param>
+    /// <param name="cancellationToken">A token used to cancel the operation.</param>
+    Task StoreEmailVerificationTokenAsync(
+        int personId,
+        string tokenHash,
+        string emailHash,
+        TimeSpan expiration,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Atomically consumes the active verification token if it has not expired
+    /// or already been used.
+    /// </summary>
+    /// <param name="tokenHash">The hash used to look up the token.</param>
+    /// <param name="cancellationToken">A token used to cancel the operation.</param>
+    /// <returns>The token data when consumed; otherwise, null.</returns>
+    Task<EmailVerificationTokenData?> ConsumeEmailVerificationTokenAsync(
+        string tokenHash,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Stores a password reset token hash and invalidates any previously active
+    /// password reset token for the same user.
+    /// </summary>
+    /// <param name="userId">The user associated with the token.</param>
+    /// <param name="tokenHash">The hash used to look up the token.</param>
+    /// <param name="expiration">The token lifetime.</param>
+    /// <param name="cancellationToken">A token used to cancel the operation.</param>
+    Task StorePasswordResetTokenAsync(
+        int userId,
+        string tokenHash,
+        TimeSpan expiration,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Validates that a password reset token hash exists and is still the active
+    /// token for its user without consuming it.
+    /// </summary>
+    /// <param name="tokenHash">The hash used to look up the token.</param>
+    /// <param name="cancellationToken">A token used to cancel the operation.</param>
+    /// <returns>The associated user ID if valid; otherwise, null.</returns>
+    Task<int?> GetPasswordResetTokenUserIdAsync(
+        string tokenHash,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Atomically validates and consumes the active password reset token if it
+    /// has not expired or already been used.
+    /// </summary>
+    /// <param name="tokenHash">The hash used to look up the token.</param>
+    /// <param name="cancellationToken">A token used to cancel the operation.</param>
+    /// <returns>The associated user ID when consumed; otherwise, null.</returns>
+    Task<int?> ConsumePasswordResetTokenAsync(
+        string tokenHash,
+        CancellationToken cancellationToken = default);
 }

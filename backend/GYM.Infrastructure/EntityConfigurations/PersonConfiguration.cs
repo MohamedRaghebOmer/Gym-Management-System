@@ -82,12 +82,19 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
                 value => Phone.FromDatabase(value));
 
         builder.Property(p => p.Email)
+            .IsConcurrencyToken()
             .IsRequired(false)
             .HasMaxLength(Person.Constants.EmailMaxLength)
             .HasColumnName(nameof(Person.Email))
             .HasConversion(
                 value => value!.Value,
                 value => Email.FromDatabase(value));
+
+        builder.Property(p => p.EmailVerified)
+            .IsRequired()
+            .HasDefaultValue(true)
+            .HasSentinel(true)
+            .HasColumnName(nameof(Person.EmailVerified));
 
         builder.Property(p => p.DateOfBirth)
             .IsRequired()

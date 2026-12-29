@@ -6,7 +6,7 @@ namespace GYM.Domain.Repositories;
 
 public interface IPersonRepository : IRepository<Person>
 {
-    public Task<bool> EmailExists(
+    Task<bool?> GetEmailVerificationStatusAsync(
         Email personEmail,
         CancellationToken cancellationToken = default);
 }

@@ -2,6 +2,7 @@
 using GYM.API.Extensions;
 using GYM.Application.DTOs.Authentication;
 using GYM.Application.ServicesInterfaces;
+using GYM.Domain.Errors;
 using GYM.Domain.Shared;
 
 namespace GYM.API.Endpoints.V1;
@@ -18,9 +19,21 @@ internal static class AuthEndpoints
             .AllowAnonymous()
             .WithName("Register");
 
+        group.MapPost("complete-registration", CompleteRegistrationAsync)
+            .AllowAnonymous()
+            .WithName("CompleteRegistration");
+
         group.MapPost("login", LoginAsync)
             .AllowAnonymous()
             .WithName("Login");
+
+        group.MapPost("verify-email", VerifyEmailAsync)
+            .AllowAnonymous()
+            .WithName("VerifyEmail");
+
+        group.MapPost("resend-verification", ResendEmailVerificationAsync)
+            .AllowAnonymous()
+            .WithName("ResendEmailVerification");
 
         group.MapPost("refresh", RefreshAsync)
             .AllowAnonymous()
@@ -30,10 +43,42 @@ internal static class AuthEndpoints
             .AllowAnonymous()
             .WithName("Logout");
 
+        group.MapPost("forgot-password", ForgotPasswordAsync)
+            .AllowAnonymous()
+            .WithName("ForgotPassword");
+
+        group.MapPost("validate-reset-token", ValidateResetTokenAsync)
+            .AllowAnonymous()
+            .WithName("ValidateResetToken");
+
+        group.MapPost("reset-password", ResetPasswordAsync)
+            .AllowAnonymous()
+            .WithName("ResetPassword");
+
         return app;
     }
 
     private static async Task<IResult> RegisterAsync(
+        InitiateRegistrationRequestDto request,
+        IAuthService authService,
+        HttpContext httpContext,
+        IHostEnvironment environment,
+        IConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+        var result = await authService.InitiateRegistrationAsync(
+            request,
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Results.Ok(result.Value)
+            : ToErrorHttpResult(result.Error);
+    }
+
+    private static async Task<IResult> CompleteRegistrationAsync(
         RegisterRequestDto request,
         IAuthService authService,
         HttpContext httpContext,
@@ -44,7 +89,7 @@ internal static class AuthEndpoints
         if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
 
-        var result = await authService.RegisterAsync(
+        var result = await authService.CompleteRegistrationAsync(
             request,
             cancellationToken);
 
@@ -67,6 +112,50 @@ internal static class AuthEndpoints
             cancellationToken);
 
         return ToHttpResult(result, httpContext, environment, configuration);
+    }
+
+    private static async Task<IResult> VerifyEmailAsync(
+        VerifyEmailRequestDto request,
+        IAuthService authService,
+        HttpContext httpContext,
+        IHostEnvironment environment,
+        CancellationToken cancellationToken)
+    {
+        if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+        var result = await authService.VerifyEmailAsync(
+            request.Token,
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Results.Ok(result.Value)
+            : ToErrorHttpResult(result.Error);
+    }
+
+    private static async Task<IResult> ResendEmailVerificationAsync(
+        ResendEmailVerificationRequestDto request,
+        IAuthService authService,
+        HttpContext httpContext,
+        IHostEnvironment environment,
+        CancellationToken cancellationToken)
+    {
+        if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+        var result = await authService.ResendEmailVerificationAsync(
+            request.Email,
+            cancellationToken);
+
+        // Keep resend throttling indistinguishable from unknown or verified addresses.
+        if (result.IsSuccess ||
+            result.Error == DomainErrors.Entities.Person.EmailVerification.ResendTooSoon ||
+            result.Error == DomainErrors.Entities.Person.EmailVerification.ResendLimitExceeded)
+        {
+            return Results.NoContent();
+        }
+
+        return ToErrorHttpResult(result.Error);
     }
 
     private static async Task<IResult> RefreshAsync(
@@ -127,6 +216,69 @@ internal static class AuthEndpoints
         return Results.Ok();
     }
 
+    private static async Task<IResult> ForgotPasswordAsync(
+        ForgotPasswordRequestDto request,
+        IAuthService authService,
+        HttpContext httpContext,
+        IHostEnvironment environment,
+        CancellationToken cancellationToken)
+    {
+        if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+        var result = await authService.RequestPasswordResetAsync(
+            request,
+            cancellationToken);
+
+        // Keep throttling indistinguishable from unknown or valid accounts.
+        if (result.IsSuccess ||
+            result.Error == GYM.Application.Errors.ServiceErrors.PasswordReset.ResendTooSoon ||
+            result.Error == GYM.Application.Errors.ServiceErrors.PasswordReset.ResendLimitExceeded)
+        {
+            return Results.Accepted();
+        }
+
+        return ToErrorHttpResult(result.Error);
+    }
+
+    private static async Task<IResult> ValidateResetTokenAsync(
+        ValidateResetPasswordTokenRequestDto request,
+        IAuthService authService,
+        HttpContext httpContext,
+        IHostEnvironment environment,
+        CancellationToken cancellationToken)
+    {
+        if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+        var result = await authService.ValidatePasswordResetTokenAsync(
+            request.Token,
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Results.NoContent()
+            : ToErrorHttpResult(result.Error);
+    }
+
+    private static async Task<IResult> ResetPasswordAsync(
+        ResetPasswordRequestDto request,
+        IAuthService authService,
+        HttpContext httpContext,
+        IHostEnvironment environment,
+        CancellationToken cancellationToken)
+    {
+        if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+        var result = await authService.ResetPasswordAsync(
+            request,
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Results.NoContent()
+            : ToErrorHttpResult(result.Error);
+    }
+
     private static IResult ToHttpResult(
         Result<AuthResultDto> result,
         HttpContext httpContext,
@@ -148,10 +300,15 @@ internal static class AuthEndpoints
             return Results.Ok(result.Value.Response);
         }
 
-        if (result.Error is ValidationErrors validationErrors)
+        return ToErrorHttpResult(result.Error);
+    }
+
+    private static IResult ToErrorHttpResult(Error error)
+    {
+        if (error is ValidationErrors validationErrors)
             return Results.ValidationProblem(
                 validationErrors.ToDictionary());
 
-        return Results.BadRequest(result.Error.Message);
+        return Results.BadRequest(error.Message);
     }
 }

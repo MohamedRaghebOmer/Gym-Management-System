@@ -24,10 +24,12 @@ export interface AuthResponse {
 }
 
 export interface RegisterRequest {
+  registrationToken: string;
+  acceptTerms: boolean;
   person: {
     fullName: string;
     phone: string;
-    email?: string;
+    email: string;
     dateOfBirth: string;
     gender: Gender;
     address?: string;
@@ -37,4 +39,13 @@ export interface RegisterRequest {
     username: string;
     password: string;
   };
+}
+
+export interface InitiateRegistrationResponse {
+  requiresPassword: boolean;
+}
+
+export interface VerifyEmailResponse {
+  registrationToken: string | null;
+  email: string | null;
 }

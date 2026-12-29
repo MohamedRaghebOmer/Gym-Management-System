@@ -174,6 +174,36 @@ public static class ServiceErrors
         public static readonly Error UsernameAlreadyExists = new(
             "AuthService.UsernameAlreadyExists",
             "The username is already in use.");
+
+        public static readonly Error EmailNotVerified = new(
+            "AuthService.EmailNotVerified",
+            "Verify your email address before signing in.");
+
+        public static readonly Error TermsNotAccepted = new(
+            "AuthService.TermsNotAccepted",
+            "You must accept the Terms & Conditions.");
+    }
+
+    public static class EmailVerification
+    {
+        public static readonly Error InvalidOrExpired = new(
+            "EmailVerification.InvalidOrExpired",
+            "The verification link is invalid or has expired. Request a new link and try again.");
+    }
+
+    public static class PasswordReset
+    {
+        public static readonly Error InvalidOrExpired = new(
+            "PasswordReset.InvalidOrExpired",
+            "The password reset link is invalid or has expired. Request a new link and try again.");
+
+        public static readonly Error ResendTooSoon = new(
+            "PasswordReset.ResendTooSoon",
+            "Please wait before requesting another password reset link.");
+
+        public static readonly Error ResendLimitExceeded = new(
+            "PasswordReset.ResendLimitExceeded",
+            "Too many password reset requests. Please try again later.");
     }
 
     public static class WorkoutPlan

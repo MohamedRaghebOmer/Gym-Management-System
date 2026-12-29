@@ -2,6 +2,10 @@ import { createBrowserRouter, Navigate } from "react-router";
 
 import AuthPage from "../features/auth/pages/AuthPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
+import CompleteRegistrationPage from "../features/auth/pages/CompleteRegistrationPage";
+import VerifyEmailPage from "../features/auth/pages/VerifyEmailPage";
+import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
+import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 
 import NotFoundPage from "../components/NotFoundPage";
@@ -21,6 +25,22 @@ export const router = createBrowserRouter([
   {
     path: "/register",
     element: <RegisterPage />,
+  },
+  {
+    path: "/register/complete",
+    element: <CompleteRegistrationPage />,
+  },
+  {
+    path: "/verify-email",
+    element: <VerifyEmailPage />,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPasswordPage />,
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPasswordPage />,
   },
 
   // Protected Routes

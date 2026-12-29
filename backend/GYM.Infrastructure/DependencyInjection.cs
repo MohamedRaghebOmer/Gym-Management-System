@@ -7,9 +7,11 @@ using GYM.Infrastructure.Abstractions;
 using GYM.Infrastructure.Repositories;
 using GYM.Infrastructure.Services.Auth;
 using GYM.Infrastructure.Services.Caching;
+using GYM.Infrastructure.Services.Email;
 using GYM.Infrastructure.Services.Hashing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
 namespace GYM.Infrastructure;
@@ -42,7 +44,31 @@ public static class DependencyInjection
         // =========== Services ===========
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IRefreshTokenHasher, Sha256RefreshTokenHasher>();
+        services.AddScoped<IEmailVerificationTokenHasher, Sha256RefreshTokenHasher>();
         services.AddScoped<IPasswordHasher, BCryptHasher>();
+        services.AddOptions<ResendEmailOptions>()
+            .Bind(configuration.GetSection(ResendEmailOptions.SectionName))
+            .PostConfigure(options =>
+            {
+                if (string.IsNullOrWhiteSpace(options.ApiKey))
+                {
+                    options.ApiKey =
+                        configuration["RESEND_API_KEY"] ?? string.Empty;
+                }
+            })
+            .Validate(
+                options => options.GetValidationError() is null,
+                "Resend email settings are missing or invalid.")
+            .ValidateOnStart();
+        services.AddHttpClient<IEmailService, ResendEmailService>((sp, client) =>
+        {
+            var emailOptions = sp.GetRequiredService<IOptions<ResendEmailOptions>>().Value;
+            var baseUrl = emailOptions.BaseUrl.EndsWith('/')
+                ? emailOptions.BaseUrl
+                : $"{emailOptions.BaseUrl}/";
+            client.BaseAddress = new Uri(baseUrl);
+            client.Timeout = TimeSpan.FromSeconds(emailOptions.TimeoutSeconds);
+        });
 
         // =========== Redis ===========
 
@@ -61,6 +87,7 @@ public static class DependencyInjection
 
         services.AddScoped<ICacheService, CacheService>();
         services.AddSingleton<IRedisService, RedisService>();
+        services.AddSingleton<IPendingRegistrationStore, RedisPendingRegistrationStore>();
 
         return services;
     }

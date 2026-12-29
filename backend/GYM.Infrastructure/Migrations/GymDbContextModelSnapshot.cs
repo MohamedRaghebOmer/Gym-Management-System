@@ -16,7 +16,7 @@ partial class GymDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228015654_PersistRefreshTokenRememberMe";
+    public override string LastMigrationId => "20261228173130_AddEmailVerification";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -382,9 +382,16 @@ partial class GymDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("DateOfBirth");
 
                 b.Property<string>("Email")
+                    .IsConcurrencyToken()
                     .HasMaxLength(320)
                     .HasColumnType("character varying(320)")
                     .HasColumnName("Email");
+
+                b.Property<bool>("EmailVerified")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("EmailVerified");
 
                 b.Property<string>("FullName")
                     .IsRequired()
@@ -459,7 +466,6 @@ partial class GymDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("boolean")
                     .HasDefaultValue(true)
-                    .HasSentinel(true)
                     .HasColumnName("RememberMe");
 
                 b.Property<string>("ReplacedByTokenHash")

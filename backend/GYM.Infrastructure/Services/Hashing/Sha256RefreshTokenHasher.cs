@@ -4,7 +4,9 @@ using GYM.Application.Abstractions.Hashing;
 
 namespace GYM.Infrastructure.Services.Hashing;
 
-public sealed class Sha256RefreshTokenHasher : IRefreshTokenHasher
+public sealed class Sha256RefreshTokenHasher :
+    IRefreshTokenHasher,
+    IEmailVerificationTokenHasher
 {
     public string Hash(string value)
     {

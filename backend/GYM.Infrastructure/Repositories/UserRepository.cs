@@ -75,6 +75,18 @@ internal sealed class UserRepository : Repository<User>, IUserRepository
             cancellationToken);
     }
 
+    public Task<User?> GetByEmailForVerificationAsync(
+        Email email,
+        CancellationToken cancellationToken = default)
+    {
+        return _dbContext.Users
+            .AsTracking()
+            .Include(user => user.Person)
+            .FirstOrDefaultAsync(
+                user => user.Person.Email == email,
+                cancellationToken);
+    }
+
     public Task<bool> UsernameExists(
         Username username,
         CancellationToken cancellationToken = default)
