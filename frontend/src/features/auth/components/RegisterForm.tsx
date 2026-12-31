@@ -699,8 +699,20 @@ export default function RegisterForm({
                 label={
                   <Typography variant="body2">
                     I accept the{" "}
-                    <Link href="/terms" target="_blank">
-                      Terms &amp; Conditions
+                    <Link
+                      href="/terms-of-service"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Terms of Service
+                    </Link>{" "}
+                    and acknowledge the{" "}
+                    <Link
+                      href="/privacy-policy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Privacy Policy
                     </Link>
                   </Typography>
                 }

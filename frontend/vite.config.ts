@@ -9,4 +9,11 @@ export default defineConfig({
     apply: "serve",
   },
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+  environments: {
+    worker: {
+      build: {
+        sourcemap: true,
+      },
+    },
+  },
 });

@@ -1,4 +1,5 @@
-﻿using GYM.Infrastructure.Persistence;
+﻿using GYM.Infrastructure.Extensions;
+using GYM.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -10,12 +11,9 @@ internal static class DatabaseExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration
-            .GetConnectionString("DefaultConnection");
-
-        if (string.IsNullOrWhiteSpace(connectionString))
-            throw new InvalidOperationException(
-                "Connection string 'DefaultConnection' is missing.");
+        var connectionString = ConnectionStringNormalizer
+            .NormalizePostgresConnectionString(
+                configuration.GetConnectionString("DefaultConnection"));
 
         services.AddDbContext<GymDbContext>(options =>
         {

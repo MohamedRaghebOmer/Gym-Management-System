@@ -13,6 +13,10 @@ internal static class SerilogExtensions
                 .ReadFrom.Configuration(context.Configuration)
                 .ReadFrom.Services(services)
                 .Enrich.FromLogContext()
+                .WriteTo.Console(
+                    outputTemplate:
+                    "[{Timestamp:yyyy-MM-dd HH:mm:ss} " +
+                    "{Level:u3}] {Message:lj}{NewLine}{Exception}")
                 .WriteTo.File(
                     Path.Combine("Logs", "log-.txt"),
                     rollingInterval: RollingInterval.Day,

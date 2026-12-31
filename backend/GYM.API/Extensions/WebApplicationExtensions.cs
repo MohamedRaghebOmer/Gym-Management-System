@@ -7,7 +7,11 @@ internal static class WebApplicationExtensions
     public static WebApplication UseApiPipeline(
         this WebApplication app)
     {
+        app.UseForwardedHeaders();
+
         app.UseSerilogRequestLogging();
+
+        app.UseExceptionHandler();
 
         app.UseHttpsRedirection();
 

@@ -4,6 +4,7 @@ using GYM.Application.ServicesInterfaces;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Repositories;
 using GYM.Infrastructure.Abstractions;
+using GYM.Infrastructure.Extensions;
 using GYM.Infrastructure.Repositories;
 using GYM.Infrastructure.Services.Auth;
 using GYM.Infrastructure.Services.Caching;
@@ -72,18 +73,19 @@ public static class DependencyInjection
 
         // =========== Redis ===========
 
+        var redisOptions = ConnectionStringNormalizer.ParseRedisConfiguration(
+            configuration.GetConnectionString("Redis"));
+
         services.AddHybridCache();
         services.AddStackExchangeRedisCache(options =>
         {
-            options.Configuration =
-                configuration.GetConnectionString("Redis");
+            options.ConfigurationOptions = redisOptions;
 
             options.InstanceName = "GYM:";
         });
 
         services.AddSingleton<IConnectionMultiplexer>(_ =>
-            ConnectionMultiplexer.Connect(
-                configuration.GetConnectionString("Redis")!));
+            ConnectionMultiplexer.Connect(redisOptions));
 
         services.AddScoped<ICacheService, CacheService>();
         services.AddSingleton<IRedisService, RedisService>();

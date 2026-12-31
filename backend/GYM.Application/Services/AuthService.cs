@@ -169,9 +169,10 @@ public sealed class AuthService : IAuthService
                     rawVerificationToken,
                     cancellationToken);
             }
-            catch
+            catch (Exception ex)
             {
                 _logger.LogError(
+                    ex,
                     "Verification email delivery failed for pending registration {RegistrationId}.",
                     registrationId);
                 throw;
@@ -492,9 +493,11 @@ public sealed class AuthService : IAuthService
                 rawVerificationToken,
                 cancellationToken);
         }
-        catch
+        catch (Exception ex)
         {
-            _logger.LogError("Verification email resend failed for an existing account.");
+            _logger.LogError(
+                ex,
+                "Verification email resend failed for an existing account.");
             throw;
         }
 
@@ -587,9 +590,10 @@ public sealed class AuthService : IAuthService
                     rawVerificationToken,
                     cancellationToken);
             }
-            catch
+            catch (Exception ex)
             {
                 _logger.LogError(
+                    ex,
                     "Verification email resend failed for pending registration {RegistrationId}.",
                     registrationId);
                 throw;
@@ -905,9 +909,10 @@ public sealed class AuthService : IAuthService
                 rawToken,
                 cancellationToken);
         }
-        catch
+        catch (Exception ex)
         {
             _logger.LogError(
+                ex,
                 "Password reset email delivery failed for user {UserId}.",
                 user.Id.Value);
             throw;

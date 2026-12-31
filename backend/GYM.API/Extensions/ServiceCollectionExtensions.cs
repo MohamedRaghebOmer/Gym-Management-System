@@ -1,6 +1,10 @@
 ﻿using GYM.API.Authorization;
+using GYM.API.ExceptionHandling;
+using GYM.API.HealthChecks;
 using GYM.Application;
 using GYM.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace GYM.API.Extensions;
 
@@ -25,8 +29,21 @@ internal static class ServiceCollectionExtensions
             .AddValidation()
             .AddResponseCompression()
             .AddProblemDetails()
+            .AddExceptionHandler<GlobalExceptionHandler>()
             .AddSwaggerDocumentation()
-            .AddHealthChecks();
+            .AddHealthChecks()
+            .AddCheck<RedisHealthCheck>(
+                "redis",
+                failureStatus: HealthStatus.Unhealthy,
+                tags: ["ready", "redis"]);
+
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders =
+                ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
 
         // Add TimeProvider as a singleton service to provide the current time.
         services.AddSingleton(TimeProvider.System);

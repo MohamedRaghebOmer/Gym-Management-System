@@ -775,6 +775,44 @@ export default function LoginForm({
           Create account
         </Link>
       </Typography>
+
+      <Stack
+        component="nav"
+        aria-label="Legal links"
+        direction="row"
+        spacing={2}
+        sx={{
+          mt: 1.5,
+          justifyContent: "center",
+          alignItems: "center",
+          flexWrap: "wrap",
+        }}
+      >
+        <Link
+          href="/privacy-policy"
+          variant="caption"
+          color="text.secondary"
+          underline="hover"
+        >
+          Privacy Policy
+        </Link>
+        <Typography
+          component="span"
+          variant="caption"
+          color="text.disabled"
+          aria-hidden="true"
+        >
+          &bull;
+        </Typography>
+        <Link
+          href="/terms-of-service"
+          variant="caption"
+          color="text.secondary"
+          underline="hover"
+        >
+          Terms of Service
+        </Link>
+      </Stack>
     </Paper>
   );
 }

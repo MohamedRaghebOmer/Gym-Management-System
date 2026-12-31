@@ -6,6 +6,8 @@ import CompleteRegistrationPage from "../features/auth/pages/CompleteRegistratio
 import VerifyEmailPage from "../features/auth/pages/VerifyEmailPage";
 import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
 import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
+import PrivacyPolicyPage from "../pages/legal/PrivacyPolicyPage";
+import TermsOfServicePage from "../pages/legal/TermsOfServicePage";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 
 import NotFoundPage from "../components/NotFoundPage";
@@ -41,6 +43,14 @@ export const router = createBrowserRouter([
   {
     path: "/reset-password",
     element: <ResetPasswordPage />,
+  },
+  {
+    path: "/privacy-policy",
+    element: <PrivacyPolicyPage />,
+  },
+  {
+    path: "/terms-of-service",
+    element: <TermsOfServicePage />,
   },
 
   // Protected Routes

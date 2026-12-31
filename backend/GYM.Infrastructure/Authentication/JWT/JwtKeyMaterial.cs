@@ -61,16 +61,13 @@ public sealed class JwtKeyMaterial : IDisposable
                                   ?? throw new InvalidOperationException(
                                       "JWT public key configuration is missing.");
 
-            var privateKey = Encoding.UTF8.GetString(
-                Convert.FromBase64String(privateKeyBase64));
+            var privateKeyBytes = Convert.FromBase64String(privateKeyBase64.Trim());
+            var publicKeyBytes = Convert.FromBase64String(publicKeyBase64.Trim());
 
-            var publicKey = Encoding.UTF8.GetString(
-                Convert.FromBase64String(publicKeyBase64));
-
-            privateRsa.ImportFromPem(privateKey);
+            ImportKey(privateRsa, privateKeyBytes, isPrivate: true);
 
             publicRsa = RSA.Create();
-            publicRsa.ImportFromPem(publicKey);
+            ImportKey(publicRsa, publicKeyBytes, isPrivate: false);
 
             return new JwtKeyMaterial(
                 privateRsa,
@@ -84,6 +81,39 @@ public sealed class JwtKeyMaterial : IDisposable
             publicRsa?.Dispose();
 
             throw;
+        }
+    }
+
+    private static void ImportKey(RSA rsa, byte[] keyBytes, bool isPrivate)
+    {
+        var asText = Encoding.UTF8.GetString(keyBytes);
+        if (asText.Contains("-----BEGIN", StringComparison.Ordinal))
+        {
+            rsa.ImportFromPem(asText);
+            return;
+        }
+
+        if (isPrivate)
+        {
+            try
+            {
+                rsa.ImportPkcs8PrivateKey(keyBytes, out _);
+            }
+            catch (CryptographicException)
+            {
+                rsa.ImportRSAPrivateKey(keyBytes, out _);
+            }
+        }
+        else
+        {
+            try
+            {
+                rsa.ImportSubjectPublicKeyInfo(keyBytes, out _);
+            }
+            catch (CryptographicException)
+            {
+                rsa.ImportRSAPublicKey(keyBytes, out _);
+            }
         }
     }
 }
