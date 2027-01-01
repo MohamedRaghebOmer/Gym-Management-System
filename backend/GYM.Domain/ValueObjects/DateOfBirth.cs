@@ -5,8 +5,6 @@ namespace GYM.Domain.ValueObjects;
 
 public sealed record DateOfBirth
 {
-    public DateOnly Value { get; private set; }
-
     public const int MaxAge = 120;
 
     private DateOfBirth(DateOnly value)
@@ -14,8 +12,13 @@ public sealed record DateOfBirth
         Value = value;
     }
 
+    public DateOnly Value { get; private set; }
+
     public static Result<DateOfBirth> Create(DateOnly value)
     {
+        if (value == default)
+            return Result.Failure<DateOfBirth>(DomainErrors.ValueObjects.DateOfBirth.Required);
+
         // Check if the given date is in the future
         if (value > DateOnly.FromDateTime(DateTime.UtcNow))
             return Result.Failure<DateOfBirth>(DomainErrors.ValueObjects.DateOfBirth.InFuture);
@@ -28,15 +31,17 @@ public sealed record DateOfBirth
     }
 
     /// <summary>
-    /// Creates an Id object from a database value without validation.
-    /// This method must be only used when retrieving the value from the database, as it bypasses the validation logic.
+    ///     Creates an Id object from a database value without validation.
+    ///     This method must be only used when retrieving the value from the database, as it bypasses the validation logic.
     /// </summary>
     /// <param name="value">
-    /// The value to create the object from.
+    ///     The value to create the object from.
     /// </param>
     /// <returns>
-    /// The created object.
+    ///     The created object.
     /// </returns>
     public static DateOfBirth FromDatabase(DateOnly value)
-        => new DateOfBirth(value);
+    {
+        return new DateOfBirth(value);
+    }
 }

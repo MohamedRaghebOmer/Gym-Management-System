@@ -5,5 +5,4 @@ namespace GYM.Domain.Repositories;
 
 public interface IWorkoutPlanRepository : IRepository<WorkoutPlan>
 {
-
 }

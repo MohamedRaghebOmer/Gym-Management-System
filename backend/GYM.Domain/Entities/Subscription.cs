@@ -21,10 +21,12 @@ public sealed class Subscription : Entity
         EndDate = endDate;
         Price = price;
         Status = SubscriptionStatus.Active;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Subscription() { } // For EF Core
+    private Subscription()
+    {
+    } // For EF Core
 
     public Id MemberId { get; private set; } = default!;
     public Id MembershipPlanId { get; private set; } = default!;
@@ -32,8 +34,8 @@ public sealed class Subscription : Entity
     public DateOnly EndDate { get; private set; }
     public Money Price { get; private set; } = default!;
     public SubscriptionStatus Status { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Member? Member { get; private set; }
     public MembershipPlan? MembershipPlan { get; private set; }
@@ -47,10 +49,16 @@ public sealed class Subscription : Entity
         Money price)
     {
         var result = Validate(startDate, endDate);
+
         if (result.IsFailure)
             return Result.Failure<Subscription>(result.Error);
 
-        return new Subscription(memberId, membershipPlanId, startDate, endDate, price);
+        return new Subscription(
+            memberId,
+            membershipPlanId,
+            startDate,
+            endDate,
+            price);
     }
 
     public Result Update(
@@ -60,6 +68,7 @@ public sealed class Subscription : Entity
         SubscriptionStatus status)
     {
         var result = Validate(startDate, endDate);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
@@ -67,7 +76,7 @@ public sealed class Subscription : Entity
         EndDate = endDate;
         Price = price;
         Status = status;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }
@@ -84,8 +93,11 @@ public sealed class Subscription : Entity
         if (endDate == default)
             errors.Add(DomainErrors.Entities.Subscription.EndDate.Required);
 
-        if (startDate != default && endDate != default && endDate <= startDate)
-            errors.Add(DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate);
+        if (startDate != default &&
+            endDate != default &&
+            endDate <= startDate)
+            errors.Add(
+                DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate);
 
         if (errors.Count > 0)
             return Result.Failure(new ValidationErrors(errors.ToArray()));

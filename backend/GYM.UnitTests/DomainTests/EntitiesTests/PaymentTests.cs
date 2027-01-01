@@ -44,8 +44,8 @@ public sealed class PaymentTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Payment.PaymentMethod.Invalid.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Payment.PaymentMethod.Invalid.Code);
     }
 
     [Fact]
@@ -60,8 +60,8 @@ public sealed class PaymentTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Payment.PaymentDate.Required.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Payment.PaymentDate.Required.Code);
     }
 
     [Fact]
@@ -78,8 +78,8 @@ public sealed class PaymentTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Payment.Notes.TooLong.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Payment.Notes.TooLong.Code);
     }
 
     [Fact]

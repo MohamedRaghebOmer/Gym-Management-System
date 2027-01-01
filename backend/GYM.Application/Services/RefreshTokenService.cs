@@ -1,4 +1,3 @@
-using GYM.Application.Abstractions;
 using GYM.Application.DTOs.RefreshToken;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
@@ -11,21 +10,18 @@ using Microsoft.Extensions.Logging;
 
 namespace GYM.Application.Services;
 
-public sealed class RefreshTokenService
-    : ServiceBase<RefreshToken, RefreshTokenResponseDto, CreateRefreshTokenDto, RefreshTokenUpdateDto>,
-      IRefreshTokenService
+public sealed class RefreshTokenService : IRefreshTokenService
 {
-    private readonly IRefreshTokenRepository _repo;
-    private readonly IUserRepository _userRepo;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<RefreshTokenService> _logger;
+    private readonly IRefreshTokenRepository _repo;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepo;
 
     public RefreshTokenService(
         IRefreshTokenRepository repo,
         IUserRepository userRepo,
         IUnitOfWork unitOfWork,
         ILogger<RefreshTokenService> logger)
-        : base(repo, unitOfWork, logger)
     {
         _repo = repo;
         _userRepo = userRepo;
@@ -33,7 +29,7 @@ public sealed class RefreshTokenService
         _logger = logger;
     }
 
-    public override async Task<Result<int>> CreateAsync(
+    public async Task<Result<int>> CreateAsync(
         CreateRefreshTokenDto dto,
         CancellationToken cancellationToken = default)
     {
@@ -52,10 +48,10 @@ public sealed class RefreshTokenService
                     errors.Add(ServiceErrors.Common.NotFound);
             }
 
-            var tokenValue = dto.Token.Trim();
+            var tokenValue = dto.TokenHash.Trim();
             if (!string.IsNullOrWhiteSpace(tokenValue))
             {
-                var tokenExists = await _repo.ExistsByTokenAsync(tokenValue, cancellationToken);
+                var tokenExists = await _repo.ExistsByTokenHashAsync(tokenValue, cancellationToken);
                 if (tokenExists)
                     errors.Add(ServiceErrors.RefreshToken.Duplicate);
             }
@@ -88,40 +84,6 @@ public sealed class RefreshTokenService
         {
             _logger.LogError(ex, "An unexpected error occurred while creating a refresh token.");
             return Result.Failure<int>(ServiceErrors.Common.Unexpected);
-        }
-    }
-
-    public override async Task<Result> UpdateAsync(
-        int id,
-        RefreshTokenUpdateDto dto,
-        CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            var idResult = Id.Create(id);
-            if (idResult.IsFailure)
-                return Result.Failure(idResult.Error);
-
-            var refreshToken = await _repo.GetByIdAsync(idResult.Value, cancellationToken);
-            if (refreshToken is null)
-                return Result.Failure(ServiceErrors.Common.NotFound);
-
-            var tokenValue = dto.Token.Trim();
-            var existingByToken = await _repo.GetByTokenAsync(tokenValue, cancellationToken);
-            if (existingByToken is not null && existingByToken.Id != refreshToken.Id)
-                return Result.Failure(ServiceErrors.RefreshToken.Duplicate);
-
-            var updateResult = refreshToken.Update(tokenValue, dto.ExpiresAt);
-            if (updateResult.IsFailure)
-                return Result.Failure(updateResult.Error);
-
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "An unexpected error occurred while updating refresh token {RefreshTokenId}.", id);
-            return Result.Failure(ServiceErrors.Common.Unexpected);
         }
     }
 }

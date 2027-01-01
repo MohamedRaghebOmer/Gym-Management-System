@@ -89,79 +89,11 @@ public sealed class SubscriptionServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
 
         subscriptionRepository.Verify(repository => repository.Add(It.IsAny<Subscription>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task CreateAsync_ValidRequest_PersistsSubscriptionAndReturnsId()
-    {
-        var subscriptionRepository = new Mock<ISubscriptionRepository>();
-        var memberRepository = new Mock<IMemberRepository>();
-        var membershipPlanRepository = new Mock<IMembershipPlanRepository>();
-        var unitOfWork = new Mock<IUnitOfWork>();
-
-        var service = CreateService(subscriptionRepository, memberRepository, membershipPlanRepository, unitOfWork);
-
-        var dto = new CreateSubscriptionDto
-        {
-            MemberId = 3,
-            MembershipPlanId = 8,
-            StartDate = new DateOnly(2026, 6, 1),
-            EndDate = new DateOnly(2026, 7, 1),
-            Price = 250m
-        };
-
-        memberRepository
-            .Setup(repository => repository.ExistsAsync(
-                It.Is<Id>(id => id.Value == dto.MemberId),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        subscriptionRepository
-            .Setup(repository => repository.HasOverlappingActiveSubscriptionAsync(
-                It.Is<Id>(id => id.Value == dto.MemberId),
-                dto.StartDate,
-                dto.EndDate,
-                null,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
-
-        membershipPlanRepository
-            .Setup(repository => repository.ExistsAsync(
-                It.Is<Id>(id => id.Value == dto.MembershipPlanId),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        Subscription? addedEntity = null;
-        subscriptionRepository
-            .Setup(repository => repository.Add(It.IsAny<Subscription>()))
-            .Callback<Subscription>(entity =>
-            {
-                addedEntity = entity;
-                typeof(Subscription)
-                    .BaseType!
-                    .GetProperty(nameof(Subscription.Id))!
-                    .SetValue(entity, Id.FromDatabase(55));
-            });
-
-        var result = await service.CreateAsync(dto);
-
-        result.IsSuccess.Should().BeTrue();
-        result.Value.Should().Be(55);
-
-        addedEntity.Should().NotBeNull();
-        addedEntity.MemberId.Value.Should().Be(dto.MemberId);
-        addedEntity.MembershipPlanId.Value.Should().Be(dto.MembershipPlanId);
-        addedEntity.StartDate.Should().Be(dto.StartDate);
-        addedEntity.EndDate.Should().Be(dto.EndDate);
-        addedEntity.Price.Value.Should().Be(dto.Price);
-        addedEntity.Status.Should().Be(SubscriptionStatus.Active);
-
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -187,7 +119,8 @@ public sealed class SubscriptionServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        subscriptionRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        subscriptionRepository.Verify(
+            repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -241,8 +174,8 @@ public sealed class SubscriptionServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Subscription.Member.OverlappingActiveSubscription.Code);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }

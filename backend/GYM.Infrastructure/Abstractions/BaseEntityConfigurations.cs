@@ -15,11 +15,15 @@ internal abstract class BaseEntityConfiguration<TEntity>
         ConfigureProperties(builder);
     }
 
-    protected static void ConfigureTable(EntityTypeBuilder<TEntity> builder) =>
+    protected static void ConfigureTable(EntityTypeBuilder<TEntity> builder)
+    {
         builder.ToTable(string.Concat(typeof(TEntity).Name, 's'));
+    }
 
-    protected static void ConfigureKey(EntityTypeBuilder<TEntity> builder) =>
+    protected static void ConfigureKey(EntityTypeBuilder<TEntity> builder)
+    {
         builder.ConfigurePrimaryKey();
+    }
 
     protected abstract void ConfigureProperties(EntityTypeBuilder<TEntity> builder);
 }

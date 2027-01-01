@@ -7,43 +7,46 @@ namespace GYM.Domain.Entities;
 
 public sealed class Role : Entity
 {
-    public static class Constants
-    {
-        public const int NameMinLength = 2;
-        public const int NameMaxLength = 50;
-        public const int DescriptionMaxLength = 250;
-    }
+    private static readonly DateTimeOffset SeedCreatedAt = DateTimeOffset.UnixEpoch;
 
     private Role(Id id, string name, string? description)
         : base(id)
     {
         Name = name;
         Description = description;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = SeedCreatedAt;
     }
 
     private Role(string name, string? description)
     {
         Name = name;
         Description = description;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Role() { } // For EF Core
+    private Role()
+    {
+    } // For EF Core
 
     public string Name { get; private set; } = null!;
     public string? Description { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
-    public ICollection<Domain.Entities.User> Users { get; } = [];
+    public ICollection<User> Users { get; } = [];
 
     public static Result<Role> Create(string name, string? description)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, description);
+
         if (result.IsFailure)
             return Result.Failure<Role>(result.Error);
 
@@ -52,16 +55,22 @@ public sealed class Role : Entity
 
     public Result Update(string name, string? description)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, description);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
         Name = name;
         Description = description;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }
@@ -73,13 +82,13 @@ public sealed class Role : Entity
         if (string.IsNullOrWhiteSpace(name))
             errors.Add(DomainErrors.Entities.Role.Name.Empty);
 
-        if (name.Length < Constants.NameMinLength)
+        else if (name.Length < Constants.NameMinLength)
             errors.Add(DomainErrors.Entities.Role.Name.TooShort);
 
         if (name.Length > Constants.NameMaxLength)
             errors.Add(DomainErrors.Entities.Role.Name.TooLong);
 
-        if (!string.IsNullOrWhiteSpace(description) && description!.Length > Constants.DescriptionMaxLength)
+        if (description is not null && description.Length > Constants.DescriptionMaxLength)
             errors.Add(DomainErrors.Entities.Role.Description.TooLong);
 
         if (errors.Count > 0)
@@ -88,8 +97,7 @@ public sealed class Role : Entity
         return Result.Success();
     }
 
-
-    // Seed data for the Role entity
+    // Seed data for the Role entity.
     public static Role[] SeedData()
     {
         return
@@ -102,7 +110,17 @@ public sealed class Role : Entity
             new Role(
                 Id.FromDatabase(2),
                 "Trainer",
-            "Trainer role with training responsibilities")
+                "Trainer role with training responsibilities")
         ];
+    }
+
+    public static class Constants
+    {
+        public const int NameMinLength = 2;
+        public const int NameMaxLength = 50;
+        public const int DescriptionMaxLength = 250;
+
+        public static readonly Id AdminRoleId = Id.FromDatabase(1);
+        public static readonly Id TrainerRoleId = Id.FromDatabase(2);
     }
 }

@@ -8,16 +8,11 @@ namespace GYM.Domain.Entities;
 
 public sealed class Payment : Entity
 {
-    public static class Constants
-    {
-        public const int NotesMaxLength = 500;
-    }
-
     private Payment(
         Id subscriptionId,
         Money amount,
         PaymentMethod paymentMethod,
-        DateTime paymentDate,
+        DateTimeOffset paymentDate,
         string? notes)
     {
         SubscriptionId = subscriptionId;
@@ -25,17 +20,19 @@ public sealed class Payment : Entity
         PaymentMethod = paymentMethod;
         PaymentDate = paymentDate;
         Notes = notes;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Payment() { } // For EF Core
+    private Payment()
+    {
+    } // For EF Core
 
     public Id SubscriptionId { get; private set; } = default!;
     public Money Amount { get; private set; } = default!;
     public PaymentMethod PaymentMethod { get; private set; }
-    public DateTime PaymentDate { get; private set; }
+    public DateTimeOffset PaymentDate { get; private set; }
     public string? Notes { get; private set; }
-    public DateTime CreatedAt { get; private init; }
+    public DateTimeOffset CreatedAt { get; private init; }
 
     public Subscription? Subscription { get; private set; }
 
@@ -43,24 +40,30 @@ public sealed class Payment : Entity
         Id subscriptionId,
         Money amount,
         PaymentMethod paymentMethod,
-        DateTime paymentDate,
+        DateTimeOffset paymentDate,
         string? notes)
     {
-        notes = notes?.Trim();
+        notes = NormalizeOptionalString(notes);
+        paymentDate = paymentDate.ToUniversalTime();
 
         var result = Validate(paymentMethod, paymentDate, notes);
+
         if (result.IsFailure)
             return Result.Failure<Payment>(result.Error);
 
-        return new Payment(subscriptionId, amount, paymentMethod, paymentDate, notes);
+        return new Payment(
+            subscriptionId,
+            amount,
+            paymentMethod,
+            paymentDate,
+            notes);
     }
 
-    public Result Update(
-        string? notes)
+    public Result Update(string? notes)
     {
-        notes = notes?.Trim();
+        notes = NormalizeOptionalString(notes);
 
-        if (notes?.Length > Constants.NotesMaxLength)
+        if (notes is not null && notes.Length > Constants.NotesMaxLength)
             return Result.Failure(DomainErrors.Entities.Payment.Notes.TooLong);
 
         Notes = notes;
@@ -68,9 +71,16 @@ public sealed class Payment : Entity
         return Result.Success();
     }
 
+    private static string? NormalizeOptionalString(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim();
+    }
+
     private static Result Validate(
         PaymentMethod paymentMethod,
-        DateTime paymentDate,
+        DateTimeOffset paymentDate,
         string? notes)
     {
         List<Error> errors = [];
@@ -81,12 +91,20 @@ public sealed class Payment : Entity
         if (paymentDate == default)
             errors.Add(DomainErrors.Entities.Payment.PaymentDate.Required);
 
-        if (!string.IsNullOrWhiteSpace(notes) && notes.Length > Constants.NotesMaxLength)
+        if (paymentDate > DateTimeOffset.UtcNow)
+            errors.Add(DomainErrors.Entities.Payment.PaymentDate.InTheFuture);
+
+        if (notes is not null && notes.Length > Constants.NotesMaxLength)
             errors.Add(DomainErrors.Entities.Payment.Notes.TooLong);
 
         if (errors.Count > 0)
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int NotesMaxLength = 500;
     }
 }

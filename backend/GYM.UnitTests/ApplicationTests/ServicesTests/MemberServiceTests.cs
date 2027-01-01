@@ -30,7 +30,7 @@ public sealed class MemberServiceTests
             TrainerId = null,
             EmergencyContactName = "Emergency Contact",
             EmergencyContactPhone = "+1111111111",
-            JoinDate = new DateTime(2025, 1, 1),
+            JoinDate = new DateOnly(2025, 1, 1),
             Notes = "Notes"
         };
 
@@ -60,7 +60,7 @@ public sealed class MemberServiceTests
             TrainerId = null,
             EmergencyContactName = "Emergency Contact",
             EmergencyContactPhone = "+1111111111",
-            JoinDate = new DateTime(2025, 1, 1),
+            JoinDate = new DateOnly(2025, 1, 1),
             Notes = "Notes"
         };
 
@@ -80,8 +80,8 @@ public sealed class MemberServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Member.Person.AlreadyAssociatedWithMember.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == ServiceErrors.Member.Person.AlreadyAssociatedWithMember.Code);
 
         memberRepository.Verify(repository => repository.Add(It.IsAny<Member>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -103,7 +103,7 @@ public sealed class MemberServiceTests
             TrainerId = 7,
             EmergencyContactName = "Emergency Contact",
             EmergencyContactPhone = "+1111111111",
-            JoinDate = new DateTime(2025, 1, 1),
+            JoinDate = new DateOnly(2025, 1, 1),
             Notes = "Notes"
         };
 
@@ -135,8 +135,8 @@ public sealed class MemberServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Member.Trainer.AlreadyAssociatedWithMember.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Member.Trainer.AlreadyAssociatedWithMember.Code);
 
         memberRepository.Verify(repository => repository.Add(It.IsAny<Member>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -166,7 +166,8 @@ public sealed class MemberServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        memberRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        memberRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -185,7 +186,7 @@ public sealed class MemberServiceTests
             null,
             "Old Contact",
             "+1234567890",
-            new DateTime(2025, 1, 1),
+            new DateOnly(2025, 1, 1),
             "Old notes").Value;
 
         var dto = new MemberUpdateDto
@@ -213,8 +214,7 @@ public sealed class MemberServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Common.NotFound.Code);
+        validationErrors.Errors.Should().Contain(error => error.Code == ServiceErrors.Common.NotFound.Code);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -235,7 +235,7 @@ public sealed class MemberServiceTests
             Id.Create(7).Value,
             "Old Contact",
             "+1234567890",
-            new DateTime(2025, 1, 1),
+            new DateOnly(2025, 1, 1),
             "Old notes").Value;
 
         var joinDate = member.JoinDate;

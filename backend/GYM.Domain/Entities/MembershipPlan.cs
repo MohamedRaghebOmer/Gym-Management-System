@@ -7,12 +7,6 @@ namespace GYM.Domain.Entities;
 
 public sealed class MembershipPlan : Entity
 {
-    public static class Constants
-    {
-        public const int NameMaxLength = 100;
-        public const int DescriptionMaxLength = 500;
-    }
-
     private MembershipPlan(
         Id gymId,
         string name,
@@ -26,10 +20,12 @@ public sealed class MembershipPlan : Entity
         Price = price;
         Description = description;
         IsActive = true;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private MembershipPlan() { } // For EF Core
+    private MembershipPlan()
+    {
+    } // For EF Core
 
     public Id GymId { get; private set; } = default!;
     public string Name { get; private set; } = null!;
@@ -37,8 +33,8 @@ public sealed class MembershipPlan : Entity
     public Money Price { get; private set; } = default!;
     public string? Description { get; private set; }
     public bool IsActive { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Gym? Gym { get; private set; }
     public ICollection<Subscription> Subscriptions { get; private set; } = [];
@@ -50,10 +46,16 @@ public sealed class MembershipPlan : Entity
         Money price,
         string? description)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, durationInDays, description);
+
         if (result.IsFailure)
             return Result.Failure<MembershipPlan>(result.Error);
 
@@ -67,10 +69,16 @@ public sealed class MembershipPlan : Entity
         string? description,
         bool isActive)
     {
-        name = name.Trim();
-        description = description?.Trim();
+        name = string.IsNullOrWhiteSpace(name)
+            ? string.Empty
+            : name.Trim();
+
+        description = string.IsNullOrWhiteSpace(description)
+            ? null
+            : description.Trim();
 
         var result = Validate(name, durationInDays, description);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
@@ -79,7 +87,7 @@ public sealed class MembershipPlan : Entity
         Price = price;
         Description = description;
         IsActive = isActive;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }
@@ -108,5 +116,11 @@ public sealed class MembershipPlan : Entity
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int NameMaxLength = 100;
+        public const int DescriptionMaxLength = 500;
     }
 }

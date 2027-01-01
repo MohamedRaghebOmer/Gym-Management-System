@@ -75,8 +75,8 @@ public sealed class MembershipPlanServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.MembershipPlan.Name.AlreadyExists.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == ServiceErrors.MembershipPlan.Name.AlreadyExists.Code);
 
         membershipPlanRepository.Verify(repository => repository.Add(It.IsAny<MembershipPlan>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -154,7 +154,8 @@ public sealed class MembershipPlanServiceTests
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
-        membershipPlanRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        membershipPlanRepository.Verify(
+            repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

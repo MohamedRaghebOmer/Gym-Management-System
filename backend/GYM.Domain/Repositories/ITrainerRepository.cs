@@ -9,6 +9,7 @@ public interface ITrainerRepository : IRepository<Trainer>
     Task<Trainer?> GetByPersonIdAsync(
         Id personId,
         CancellationToken cancellationToken = default);
+
     Task<bool> ExistsByPersonIdAsync(
         Id personId,
         CancellationToken cancellationToken = default);

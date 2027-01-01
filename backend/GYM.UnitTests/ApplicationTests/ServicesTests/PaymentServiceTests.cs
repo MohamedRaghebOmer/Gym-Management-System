@@ -179,7 +179,8 @@ public sealed class PaymentServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        paymentRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        paymentRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

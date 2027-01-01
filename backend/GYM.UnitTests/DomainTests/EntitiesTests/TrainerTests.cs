@@ -11,7 +11,7 @@ public sealed class TrainerTests
     public void Create_ValidData_ReturnsTrainerWithExpectedState()
     {
         var personId = Id.Create(5).Value;
-        var hireDate = DateTime.UtcNow.AddDays(-10);
+        var hireDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-10);
 
         var result = Trainer.Create(personId, "Strength", hireDate, "Initial notes");
 
@@ -31,7 +31,7 @@ public sealed class TrainerTests
         var result = Trainer.Create(
             Id.Create(3).Value,
             "Cardio",
-            DateTime.UtcNow.AddDays(1),
+            DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1),
             null);
 
         result.IsFailure.Should().BeTrue();
@@ -45,7 +45,7 @@ public sealed class TrainerTests
         var result = Trainer.Create(
             Id.Create(4).Value,
             new string('x', Trainer.Constants.SpecializationMaxLength + 1),
-            DateTime.UtcNow.AddDays(-1),
+            DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1),
             null);
 
         result.IsFailure.Should().BeTrue();
@@ -59,7 +59,7 @@ public sealed class TrainerTests
         var trainer = Trainer.Create(
             Id.Create(7).Value,
             "Old specialization",
-            DateTime.UtcNow.AddDays(-30),
+            DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-30),
             "Old notes").Value;
 
         var createdAt = trainer.CreatedAt;
@@ -81,7 +81,7 @@ public sealed class TrainerTests
         var trainer = Trainer.Create(
             Id.Create(8).Value,
             "Functional",
-            DateTime.UtcNow.AddDays(-5),
+            DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-5),
             "ok").Value;
 
         var result = trainer.Update("Functional", true, new string('x', Trainer.Constants.NotesMaxLength + 1));

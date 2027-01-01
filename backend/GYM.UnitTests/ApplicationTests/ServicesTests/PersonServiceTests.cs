@@ -26,6 +26,7 @@ public sealed class PersonServiceTests
             GymId = 5,
             FullName = "A",
             Phone = "+1234567890",
+            DateOfBirth = new DateOnly(1990, 1, 1),
             Gender = Gender.Female
         };
 
@@ -51,6 +52,7 @@ public sealed class PersonServiceTests
             GymId = 5,
             FullName = "Alice Smith",
             Phone = "+1234567890",
+            DateOfBirth = new DateOnly(1990, 1, 1),
             Gender = Gender.Male,
             Address = new string('x', Person.Constants.AddressMaxLength + 1)
         };
@@ -97,7 +99,7 @@ public sealed class PersonServiceTests
         person.FullName.Should().Be("Updated Name");
         person.Phone.Value.Should().Be("+1987654321");
         person.Email!.Value.Should().Be("updated@example.com");
-        person.DateOfBirth!.Value.Should().Be(new DateOnly(1985, 5, 10));
+        person.DateOfBirth.Value.Should().Be(new DateOnly(1985, 5, 10));
         person.Gender.Should().Be(Gender.Female);
         person.Address.Should().Be("Updated address");
         repository.Verify(repository => repository.GetByIdAsync(
@@ -117,6 +119,7 @@ public sealed class PersonServiceTests
         {
             FullName = "Name",
             Phone = "+1234567890",
+            DateOfBirth = new DateOnly(1990, 1, 1),
             Gender = Gender.Male
         };
 
@@ -144,6 +147,7 @@ public sealed class PersonServiceTests
         {
             FullName = "A",
             Phone = "invalid",
+            DateOfBirth = new DateOnly(1990, 1, 1),
             Gender = Gender.Male
         };
 
@@ -183,7 +187,7 @@ public sealed class PersonServiceTests
             "Original Name",
             Phone.Create("+1234567890").Value,
             null,
-            null,
+            DateOfBirth.Create(new DateOnly(1990, 1, 1)).Value,
             Gender.Male,
             "Original address").Value;
 

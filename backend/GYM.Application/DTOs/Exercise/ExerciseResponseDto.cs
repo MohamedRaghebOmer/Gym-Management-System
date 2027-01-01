@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.DTOs;
 
 namespace GYM.Application.DTOs.Exercise;
 
@@ -11,22 +11,22 @@ public sealed record ExerciseResponseDto(
     string? Instructions,
     string? VideoUrl,
     bool IsActive,
-    DateTime CreatedAt,
-    DateTime? UpdatedAt)
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt)
     : IResponseDto<Domain.Entities.Exercise, ExerciseResponseDto>
 {
     public static ExerciseResponseDto FromEntity(Domain.Entities.Exercise entity)
     {
         return new ExerciseResponseDto(
-            Id: entity.Id.Value,
-            GymId: entity.GymId.Value,
-            Name: entity.Name,
-            MuscleGroup: entity.MuscleGroup,
-            Description: entity.Description,
-            Instructions: entity.Instructions,
-            VideoUrl: entity.VideoUrl,
-            IsActive: entity.IsActive,
-            CreatedAt: entity.CreatedAt,
-            UpdatedAt: entity.UpdatedAt);
+            entity.Id.Value,
+            entity.GymId.Value,
+            entity.Name,
+            entity.MuscleGroup,
+            entity.Description,
+            entity.Instructions,
+            entity.VideoUrl,
+            entity.IsActive,
+            entity.CreatedAt,
+            entity.UpdatedAt);
     }
 }

@@ -27,7 +27,7 @@ public sealed class TrainerServiceTests
         {
             PersonId = 0,
             Specialization = "Strength",
-            HireDate = DateTime.UtcNow.AddDays(-5),
+            HireDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-5),
             Notes = "Notes"
         };
 
@@ -54,7 +54,7 @@ public sealed class TrainerServiceTests
         {
             PersonId = 5,
             Specialization = "Strength",
-            HireDate = DateTime.UtcNow.AddDays(-2),
+            HireDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2),
             Notes = "Notes"
         };
 
@@ -74,8 +74,8 @@ public sealed class TrainerServiceTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == ServiceErrors.Trainer.Person.AlreadyAssociatedWithTrainer.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == ServiceErrors.Trainer.Person.AlreadyAssociatedWithTrainer.Code);
 
         trainerRepository.Verify(repository => repository.Add(It.IsAny<Trainer>()), Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -102,7 +102,8 @@ public sealed class TrainerServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Id.LessThanOrEqualToZero");
 
-        trainerRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()), Times.Never);
+        trainerRepository.Verify(repository => repository.GetByIdAsync(It.IsAny<Id>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -150,7 +151,7 @@ public sealed class TrainerServiceTests
         var trainer = Trainer.Create(
             Id.Create(7).Value,
             "Old specialization",
-            DateTime.UtcNow.AddDays(-30),
+            DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-30),
             "Old notes").Value;
 
         var dto = new TrainerUpdateDto

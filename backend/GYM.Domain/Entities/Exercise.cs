@@ -7,15 +7,6 @@ namespace GYM.Domain.Entities;
 
 public sealed class Exercise : Entity
 {
-    public static class Constants
-    {
-        public const int NameMaxLength = 150;
-        public const int MuscleGroupMaxLength = 100;
-        public const int DescriptionMaxLength = 500;
-        public const int InstructionsMaxLength = 2000;
-        public const int VideoUrlMaxLength = 500;
-    }
-
     private Exercise(
         Id gymId,
         string name,
@@ -31,10 +22,12 @@ public sealed class Exercise : Entity
         Instructions = instructions;
         VideoUrl = videoUrl;
         IsActive = true;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Exercise() { } // For EF Core
+    private Exercise()
+    {
+    } // For EF Core
 
     public Id GymId { get; private set; } = default!;
     public string Name { get; private set; } = null!;
@@ -43,8 +36,8 @@ public sealed class Exercise : Entity
     public string? Instructions { get; private set; }
     public string? VideoUrl { get; private set; }
     public bool IsActive { get; private set; }
-    public DateTime CreatedAt { get; private init; }
-    public DateTime? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     public Gym? Gym { get; private set; }
     public ICollection<WorkoutPlanExercise> WorkoutPlanExercises { get; private set; } = [];
@@ -57,11 +50,11 @@ public sealed class Exercise : Entity
         string? instructions,
         string? videoUrl)
     {
-        name = name.Trim();
-        muscleGroup = muscleGroup.Trim();
-        description = description?.Trim();
-        instructions = instructions?.Trim();
-        videoUrl = videoUrl?.Trim();
+        name = string.IsNullOrWhiteSpace(name) ? string.Empty : name.Trim();
+        muscleGroup = string.IsNullOrWhiteSpace(muscleGroup) ? string.Empty : muscleGroup.Trim();
+        description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        instructions = string.IsNullOrWhiteSpace(instructions) ? null : instructions.Trim();
+        videoUrl = string.IsNullOrWhiteSpace(videoUrl) ? null : videoUrl.Trim();
 
         var result = Validate(name, muscleGroup, description, instructions, videoUrl);
         if (result.IsFailure)
@@ -78,11 +71,11 @@ public sealed class Exercise : Entity
         string? videoUrl,
         bool isActive)
     {
-        name = name.Trim();
-        muscleGroup = muscleGroup.Trim();
-        description = description?.Trim();
-        instructions = instructions?.Trim();
-        videoUrl = videoUrl?.Trim();
+        name = string.IsNullOrWhiteSpace(name) ? string.Empty : name.Trim();
+        muscleGroup = string.IsNullOrWhiteSpace(muscleGroup) ? string.Empty : muscleGroup.Trim();
+        description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        instructions = string.IsNullOrWhiteSpace(instructions) ? null : instructions.Trim();
+        videoUrl = string.IsNullOrWhiteSpace(videoUrl) ? null : videoUrl.Trim();
 
         var result = Validate(name, muscleGroup, description, instructions, videoUrl);
         if (result.IsFailure)
@@ -94,7 +87,7 @@ public sealed class Exercise : Entity
         Instructions = instructions;
         VideoUrl = videoUrl;
         IsActive = isActive;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
 
         return Result.Success();
     }
@@ -148,6 +141,15 @@ public sealed class Exercise : Entity
             return false;
 
         return uri.Scheme == Uri.UriSchemeHttp
-            || uri.Scheme == Uri.UriSchemeHttps;
+               || uri.Scheme == Uri.UriSchemeHttps;
+    }
+
+    public static class Constants
+    {
+        public const int NameMaxLength = 150;
+        public const int MuscleGroupMaxLength = 100;
+        public const int DescriptionMaxLength = 500;
+        public const int InstructionsMaxLength = 2000;
+        public const int VideoUrlMaxLength = 500;
     }
 }

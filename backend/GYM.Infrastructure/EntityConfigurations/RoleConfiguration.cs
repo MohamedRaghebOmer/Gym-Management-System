@@ -12,12 +12,29 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
     public void Configure(EntityTypeBuilder<Role> builder)
     {
         builder.ConfigurePrimaryKey();
-        builder.ToTable(TableName);
 
+        ConfigureCheckConstraints(builder);
         ConfigureProperties(builder);
         ConfigureIndexes(builder);
-        ConfigureCheckConstraints(builder);
-        SeedData(builder);
+        ConfigureSeedData(builder);
+    }
+
+    private static void ConfigureCheckConstraints(EntityTypeBuilder<Role> builder)
+    {
+        builder.ToTable(
+            TableName,
+            table =>
+            {
+                // Name
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Role.Name)}",
+                    $"length(btrim(\"{nameof(Role.Name)}\")) >= {Role.Constants.NameMinLength}");
+
+                // Description
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Role.Description)}",
+                    $"\"{nameof(Role.Description)}\" IS NULL OR length(btrim(\"{nameof(Role.Description)}\")) > 0");
+            });
     }
 
     private static void ConfigureProperties(EntityTypeBuilder<Role> builder)
@@ -33,9 +50,11 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
 
         builder.Property(r => r.CreatedAt)
             .IsRequired()
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Role.CreatedAt));
 
         builder.Property(r => r.UpdatedAt)
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Role.UpdatedAt));
     }
 
@@ -43,24 +62,11 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
     {
         builder.HasIndex(r => r.Name)
             .IsUnique()
-            .HasDatabaseName($"UX_{TableName}_{nameof(Role.Name)}");
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(Role.Name)}");
     }
 
-    private static void ConfigureCheckConstraints(EntityTypeBuilder<Role> builder)
-    {
-        builder.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Role.Name)}",
-                $"length(\"{nameof(Role.Name)}\") >= {Role.Constants.NameMinLength} AND length(\"{nameof(Role.Name)}\") <= {Role.Constants.NameMaxLength}");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Role.Description)}",
-                $"\"{nameof(Role.Description)}\" IS NULL OR length(\"{nameof(Role.Description)}\") <= {Role.Constants.DescriptionMaxLength}");
-        });
-    }
-
-    private static void SeedData(EntityTypeBuilder<Role> builder)
+    private static void ConfigureSeedData(EntityTypeBuilder<Role> builder)
     {
         builder.HasData(Role.SeedData());
     }

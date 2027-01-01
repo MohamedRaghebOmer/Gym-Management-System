@@ -7,11 +7,6 @@ namespace GYM.Domain.Entities;
 
 public sealed class WorkoutPlanExercise : Entity
 {
-    public static class Constants
-    {
-        public const int NotesMaxLength = 500;
-    }
-
     private WorkoutPlanExercise(
         Id workoutPlanId,
         Id exerciseId,
@@ -32,7 +27,9 @@ public sealed class WorkoutPlanExercise : Entity
         Notes = notes;
     }
 
-    private WorkoutPlanExercise() { } // For EF Core
+    private WorkoutPlanExercise()
+    {
+    } // For EF Core
 
     public Id WorkoutPlanId { get; private set; } = default!;
     public Id ExerciseId { get; private set; } = default!;
@@ -56,9 +53,12 @@ public sealed class WorkoutPlanExercise : Entity
         byte displayOrder,
         string? notes)
     {
-        notes = notes?.Trim();
+        notes = string.IsNullOrWhiteSpace(notes)
+            ? null
+            : notes.Trim();
 
         var result = Validate(sets, reps, weight, restSeconds, notes);
+
         if (result.IsFailure)
             return Result.Failure<WorkoutPlanExercise>(result.Error);
 
@@ -81,9 +81,12 @@ public sealed class WorkoutPlanExercise : Entity
         byte displayOrder,
         string? notes)
     {
-        notes = notes?.Trim();
+        notes = string.IsNullOrWhiteSpace(notes)
+            ? null
+            : notes.Trim();
 
         var result = Validate(sets, reps, weight, restSeconds, notes);
+
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
@@ -118,12 +121,17 @@ public sealed class WorkoutPlanExercise : Entity
         if (restSeconds.HasValue && restSeconds.Value < 0)
             errors.Add(DomainErrors.Entities.WorkoutPlanExercise.RestSeconds.Negative);
 
-        if (!string.IsNullOrWhiteSpace(notes) && notes.Length > Constants.NotesMaxLength)
+        if (notes is not null && notes.Length > Constants.NotesMaxLength)
             errors.Add(DomainErrors.Entities.WorkoutPlanExercise.Notes.TooLong);
 
         if (errors.Count > 0)
             return Result.Failure(new ValidationErrors(errors.ToArray()));
 
         return Result.Success();
+    }
+
+    public static class Constants
+    {
+        public const int NotesMaxLength = 500;
     }
 }

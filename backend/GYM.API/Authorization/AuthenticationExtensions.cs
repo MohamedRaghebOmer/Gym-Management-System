@@ -1,36 +1,50 @@
-﻿using Microsoft.IdentityModel.Tokens;
-using System.Text;
+﻿using System.IdentityModel.Tokens.Jwt;
+using GYM.Infrastructure.Authentication.JWT;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 namespace GYM.API.Authorization;
 
 internal static class AuthenticationExtensions
 {
     public static IServiceCollection AddApiAuthentication(
-        this IServiceCollection services,
-        IConfiguration configuration)
+        this IServiceCollection services)
     {
         services
-            .AddAuthentication("Bearer")
-            .AddJwtBearer("Bearer", options =>
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer();
+
+        services
+            .AddOptions<JwtBearerOptions>(
+                JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtOptions>, JwtKeyMaterial>((options, jwtOptions, keyMaterial) =>
             {
+                var jwt = jwtOptions.Value;
+
+                options.MapInboundClaims = false;
+
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
-                    ValidIssuer = configuration["Jwt:Issuer"],
+                    ValidIssuer = jwt.Issuer,
 
                     ValidateAudience = true,
-                    ValidAudience = configuration["Jwt:Audience"],
+                    ValidAudience = jwt.Audience,
 
                     ValidateLifetime = true,
 
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(
-                            configuration["Jwt:Key"]!)),
+                    IssuerSigningKey = keyMaterial.ValidationKey,
+
+                    ValidAlgorithms =
+                    [
+                        SecurityAlgorithms.RsaSha256
+                    ],
 
                     ClockSkew = TimeSpan.Zero,
 
-                    NameClaimType = "name",
+                    NameClaimType = JwtRegisteredClaimNames.Name,
                     RoleClaimType = "role"
                 };
             });

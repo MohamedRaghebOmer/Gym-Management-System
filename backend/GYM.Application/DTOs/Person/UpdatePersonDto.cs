@@ -1,6 +1,6 @@
-﻿using GYM.Application.Abstractions;
+﻿using System.ComponentModel.DataAnnotations;
+using GYM.Application.Abstractions.DTOs;
 using GYM.Domain.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace GYM.Application.DTOs.Person;
 
@@ -20,7 +20,7 @@ public sealed record UpdatePersonDto : IUpdateDto
     [EmailAddress]
     public string? Email { get; init; }
 
-    public DateOnly? DateOfBirth { get; init; }
+    [Required] public required DateOnly DateOfBirth { get; init; }
 
     [Required]
     [EnumDataType(typeof(Gender))]

@@ -43,8 +43,8 @@ public sealed class SubscriptionTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Subscription.StartDate.Required.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Subscription.StartDate.Required.Code);
     }
 
     [Fact]
@@ -61,8 +61,8 @@ public sealed class SubscriptionTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate.Code);
     }
 
     [Fact]
@@ -117,8 +117,8 @@ public sealed class SubscriptionTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate.Code);
+        validationErrors.Errors.Should().Contain(error =>
+            error.Code == DomainErrors.Entities.Subscription.EndDate.MustBeGreaterThanStartDate.Code);
 
         subscription.StartDate.Should().Be(originalStartDate);
         subscription.EndDate.Should().Be(originalEndDate);

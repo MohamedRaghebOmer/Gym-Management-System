@@ -6,12 +6,12 @@ namespace GYM.Domain.ValueObjects;
 
 public sealed record Money : ValueObject
 {
-    public decimal Value { get; private set; }
-
     private Money(decimal value)
     {
         Value = value;
     }
+
+    public decimal Value { get; private set; }
 
     public static Result<Money> Create(decimal value)
     {
@@ -22,5 +22,7 @@ public sealed record Money : ValueObject
     }
 
     public static Money FromDatabase(decimal value)
-        => new(value);
+    {
+        return new Money(value);
+    }
 }

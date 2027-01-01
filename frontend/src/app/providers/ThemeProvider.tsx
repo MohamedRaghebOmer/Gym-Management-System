@@ -29,6 +29,7 @@ export default function AppThemeProvider({ children }: AppThemeProviderProps) {
 
   const theme = useMemo(() => createAppTheme(mode), [mode]);
 
+  // Store the new theme mode to the local storage
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, mode);

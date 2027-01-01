@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.Payment;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
@@ -15,10 +15,10 @@ public sealed class PaymentService :
     ServiceBase<Payment, PaymentResponseDto, CreatePaymentDto, PaymentUpdateDto>,
     IPaymentService
 {
+    private readonly ILogger<PaymentService> _logger;
     private readonly IPaymentRepository _repo;
     private readonly ISubscriptionRepository _subscriptionRepo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<PaymentService> _logger;
 
     public PaymentService(
         IPaymentRepository repo,

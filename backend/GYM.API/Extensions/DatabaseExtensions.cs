@@ -1,4 +1,5 @@
-﻿using GYM.Infrastructure.Persistence;
+﻿using GYM.Infrastructure.Extensions;
+using GYM.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -10,10 +11,13 @@ internal static class DatabaseExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var connectionString = ConnectionStringNormalizer
+            .NormalizePostgresConnectionString(
+                configuration.GetConnectionString("DefaultConnection"));
+
         services.AddDbContext<GymDbContext>(options =>
         {
-            options.UseNpgsql(
-                configuration.GetConnectionString("DefaultConnection"));
+            options.UseNpgsql(connectionString);
 
             options.ConfigureWarnings(w =>
                 w.Ignore(RelationalEventId.MigrationsNotFound));

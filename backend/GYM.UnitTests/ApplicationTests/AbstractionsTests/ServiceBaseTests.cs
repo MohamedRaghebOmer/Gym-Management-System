@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.DTOs;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.Errors;
 using GYM.Domain.Abstractions;
 using GYM.Domain.Errors;
@@ -13,11 +14,13 @@ namespace GYM.UnitTests.ApplicationTests.AbstractionsTests;
 
 public sealed class ServiceBaseTests
 {
+    private readonly Mock<ILogger<ServiceBase<TestEntity, TestResponseDto, TestCreateDto, TestUpdateDto>>> _loggerMock =
+        new();
+
     private readonly Mock<IRepository<TestEntity>> _repositoryMock = new();
-    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<ILogger<ServiceBase<TestEntity, TestResponseDto, TestCreateDto, TestUpdateDto>>> _loggerMock = new();
 
     private readonly TestService _sut;
+    private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
 
     public ServiceBaseTests()
     {
@@ -379,13 +382,17 @@ public sealed class ServiceBaseTests
         public override Task<Result<int>> CreateAsync(
             TestCreateDto dto,
             CancellationToken cancellationToken = default)
-            => Task.FromResult(Result.Failure<int>(ServiceErrors.Common.Unexpected));
+        {
+            return Task.FromResult(Result.Failure<int>(ServiceErrors.Common.Unexpected));
+        }
 
         public override Task<Result> UpdateAsync(
             int id,
             TestUpdateDto dto,
             CancellationToken cancellationToken = default)
-            => Task.FromResult(Result.Failure(ServiceErrors.Common.Unexpected));
+        {
+            return Task.FromResult(Result.Failure(ServiceErrors.Common.Unexpected));
+        }
     }
 
     public sealed class TestEntity(string name) : Entity
@@ -397,7 +404,9 @@ public sealed class ServiceBaseTests
         : IResponseDto<TestEntity, TestResponseDto>
     {
         public static TestResponseDto FromEntity(TestEntity entity)
-            => new(entity.Name);
+        {
+            return new TestResponseDto(entity.Name);
+        }
     }
 
     public sealed record TestCreateDto : ICreateDto;

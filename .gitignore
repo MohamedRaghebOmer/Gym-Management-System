@@ -7,9 +7,18 @@
 prompt.md
 origin)
 docker-compose.dcproj.user
+.wrangler
+.dev.vars*
+secrets/
 
-# dotenv files
+# Environment variables
 .env
+.env.*
+!.env.example
+*.local.env
+backend/deploy.local.env
+!*.local.env.example
+!backend/deploy.local.env.example
 
 # User-specific files
 *.rsuser

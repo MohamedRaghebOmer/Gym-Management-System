@@ -13,12 +13,29 @@ internal sealed class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
     public void Configure(EntityTypeBuilder<Trainer> builder)
     {
         builder.ConfigurePrimaryKey();
-        builder.ToTable(TableName);
 
+        ConfigureCheckConstraints(builder);
         ConfigureProperties(builder);
         ConfigureIndexes(builder);
-        ConfigureCheckConstraints(builder);
         ConfigureForeignKeys(builder);
+    }
+
+    private static void ConfigureCheckConstraints(EntityTypeBuilder<Trainer> builder)
+    {
+        builder.ToTable(
+            TableName,
+            table =>
+            {
+                // Specialization must be NULL or contain non-whitespace characters.
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Trainer.Specialization)}",
+                    $"\"{nameof(Trainer.Specialization)}\" IS NULL OR length(btrim(\"{nameof(Trainer.Specialization)}\")) > 0");
+
+                // Notes must be NULL or contain non-whitespace characters.
+                table.HasCheckConstraint(
+                    $"CK_{TableName}_{nameof(Trainer.Notes)}",
+                    $"\"{nameof(Trainer.Notes)}\" IS NULL OR length(btrim(\"{nameof(Trainer.Notes)}\")) > 0");
+            });
     }
 
     private static void ConfigureProperties(EntityTypeBuilder<Trainer> builder)
@@ -50,34 +67,21 @@ internal sealed class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
 
         builder.Property(t => t.CreatedAt)
             .IsRequired()
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Trainer.CreatedAt));
 
         builder.Property(t => t.UpdatedAt)
+            .HasColumnType("timestamp with time zone")
             .HasColumnName(nameof(Trainer.UpdatedAt));
     }
 
     private static void ConfigureIndexes(EntityTypeBuilder<Trainer> builder)
     {
+        // Each person can have at most one trainer record.
         builder.HasIndex(t => t.PersonId)
             .IsUnique()
-            .HasDatabaseName($"UX_{TableName}_{nameof(Trainer.PersonId)}");
-
-        builder.HasIndex(t => t.IsActive)
-            .HasDatabaseName($"IX_{TableName}_{nameof(Trainer.IsActive)}");
-    }
-
-    private static void ConfigureCheckConstraints(EntityTypeBuilder<Trainer> builder)
-    {
-        builder.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Trainer.Specialization)}",
-                $"\"{nameof(Trainer.Specialization)}\" IS NULL OR length(\"{nameof(Trainer.Specialization)}\") <= {Trainer.Constants.SpecializationMaxLength}");
-
-            table.HasCheckConstraint(
-                $"CK_{TableName}_{nameof(Trainer.Notes)}",
-                $"\"{nameof(Trainer.Notes)}\" IS NULL OR length(\"{nameof(Trainer.Notes)}\") <= {Trainer.Constants.NotesMaxLength}");
-        });
+            .HasDatabaseName(
+                $"UX_{TableName}_{nameof(Trainer.PersonId)}");
     }
 
     private static void ConfigureForeignKeys(EntityTypeBuilder<Trainer> builder)
@@ -85,6 +89,7 @@ internal sealed class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
         builder.HasOne(t => t.Person)
             .WithOne(p => p.Trainer)
             .HasForeignKey<Trainer>(t => t.PersonId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

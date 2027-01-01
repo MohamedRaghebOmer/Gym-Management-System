@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.WorkoutPlanExercise;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
@@ -12,14 +12,15 @@ using Microsoft.Extensions.Logging;
 namespace GYM.Application.Services;
 
 public sealed class WorkoutPlanExerciseService
-    : ServiceBase<WorkoutPlanExercise, WorkoutPlanExerciseResponseDto, CreateWorkoutPlanExerciseDto, WorkoutPlanExerciseUpdateDto>,
-      IWorkoutPlanExerciseService
+    : ServiceBase<WorkoutPlanExercise, WorkoutPlanExerciseResponseDto, CreateWorkoutPlanExerciseDto,
+            WorkoutPlanExerciseUpdateDto>,
+        IWorkoutPlanExerciseService
 {
-    private readonly IWorkoutPlanExerciseRepository _repo;
-    private readonly IWorkoutPlanRepository _workoutPlanRepo;
     private readonly IExerciseRepository _exerciseRepo;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<WorkoutPlanExerciseService> _logger;
+    private readonly IWorkoutPlanExerciseRepository _repo;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IWorkoutPlanRepository _workoutPlanRepo;
 
     public WorkoutPlanExerciseService(
         IWorkoutPlanExerciseRepository repo,
@@ -52,18 +53,31 @@ public sealed class WorkoutPlanExerciseService
             if (exerciseIdResult.IsFailure)
                 errors.Add(exerciseIdResult.Error);
 
+            int? workoutPlanGymId = null;
             if (workoutPlanIdResult.IsSuccess)
             {
-                var workoutPlanExists = await _workoutPlanRepo.ExistsAsync(workoutPlanIdResult.Value, cancellationToken);
-                if (!workoutPlanExists)
-                    errors.Add(ServiceErrors.Common.NotFound);
+                var workoutPlan =
+                    await _workoutPlanRepo.GetByIdAsync(
+                        workoutPlanIdResult.Value,
+                        cancellationToken);
+
+                if (workoutPlan == null)
+                    errors.Add(ServiceErrors.WorkoutPlanExercise.WorkoutPlanNotFound);
+                else
+                    workoutPlanGymId = workoutPlan.GymId.Value;
             }
 
             if (exerciseIdResult.IsSuccess)
             {
-                var exerciseExists = await _exerciseRepo.ExistsAsync(exerciseIdResult.Value, cancellationToken);
-                if (!exerciseExists)
-                    errors.Add(ServiceErrors.Common.NotFound);
+                var exercise =
+                    await _exerciseRepo.GetByIdAsync(
+                        exerciseIdResult.Value,
+                        cancellationToken);
+
+                if (exercise == null)
+                    errors.Add(ServiceErrors.WorkoutPlanExercise.ExerciseNotFound);
+                else if (workoutPlanGymId.HasValue && exercise.GymId.Value != workoutPlanGymId.Value)
+                    errors.Add(ServiceErrors.WorkoutPlanExercise.ExerciseNotInWorkoutPlanGym);
             }
 
             if (workoutPlanIdResult.IsSuccess && exerciseIdResult.IsSuccess)
@@ -126,7 +140,7 @@ public sealed class WorkoutPlanExerciseService
 
             var workoutPlanExercise = await _repo.GetByIdAsync(idResult.Value, cancellationToken);
             if (workoutPlanExercise is null)
-                return Result.Failure(ServiceErrors.Common.NotFound);
+                return Result.Failure(ServiceErrors.WorkoutPlanExercise.WorkoutPlanNotFound);
 
             var updateResult = workoutPlanExercise.Update(
                 dto.Sets,
@@ -144,7 +158,8 @@ public sealed class WorkoutPlanExerciseService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unexpected error occurred while updating workout plan exercise {WorkoutPlanExerciseId}.", id);
+            _logger.LogError(ex,
+                "An unexpected error occurred while updating workout plan exercise {WorkoutPlanExerciseId}.", id);
             return Result.Failure(ServiceErrors.Common.Unexpected);
         }
     }

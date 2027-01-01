@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.DTOs;
 using GYM.Domain.Enums;
 
 namespace GYM.Application.DTOs.Payment;
@@ -8,20 +8,20 @@ public sealed record PaymentResponseDto(
     int SubscriptionId,
     decimal Amount,
     PaymentMethod PaymentMethod,
-    DateTime PaymentDate,
+    DateTimeOffset PaymentDate,
     string? Notes,
-    DateTime CreatedAt)
+    DateTimeOffset CreatedAt)
     : IResponseDto<Domain.Entities.Payment, PaymentResponseDto>
 {
     public static PaymentResponseDto FromEntity(Domain.Entities.Payment entity)
     {
         return new PaymentResponseDto(
-            Id: entity.Id.Value,
-            SubscriptionId: entity.SubscriptionId.Value,
-            Amount: entity.Amount.Value,
-            PaymentMethod: entity.PaymentMethod,
-            PaymentDate: entity.PaymentDate,
-            Notes: entity.Notes,
-            CreatedAt: entity.CreatedAt);
+            entity.Id.Value,
+            entity.SubscriptionId.Value,
+            entity.Amount.Value,
+            entity.PaymentMethod,
+            entity.PaymentDate,
+            entity.Notes,
+            entity.CreatedAt);
     }
 }

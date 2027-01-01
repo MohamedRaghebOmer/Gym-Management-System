@@ -42,11 +42,14 @@ public static class DomainErrors
                 "Email.TooLong",
                 $"Email cannot be longer than {Domain.ValueObjects.Email.MaxLength} characters."
             );
-
         }
 
         public static class DateOfBirth
         {
+            public static readonly Error Required = new(
+                "DateOfBirth.Required",
+                "Date of birth is required.");
+
             public static readonly Error InFuture = new(
                 "DateOfBirth.InFuture",
                 "Date of birth cannot be in the future.");
@@ -61,6 +64,25 @@ public static class DomainErrors
             public static readonly Error LessThanOrEqualToZero = new(
                 "Money.LessThanOrEqualToZero",
                 "Money value must be greater than zero.");
+        }
+
+        public static class Username
+        {
+            public static readonly Error Empty = new(
+                "Username.Empty",
+                "Username cannot be empty.");
+
+            public static readonly Error TooShort = new(
+                "Username.TooShort",
+                $"Username must be at least {Domain.ValueObjects.Username.MinLength} characters long.");
+
+            public static readonly Error TooLong = new(
+                "Username.TooLong",
+                $"Username cannot be longer than {Domain.ValueObjects.Username.MaxLength} characters.");
+
+            public static readonly Error InvalidFormat = new(
+                "Username.InvalidFormat",
+                "Username can only contain letters, numbers, and underscores.");
         }
     }
 
@@ -88,6 +110,32 @@ public static class DomainErrors
                 public static readonly Error TooLong = new(
                     "Person.Address.TooLong",
                     $"Address cannot be longer than {Domain.Entities.Person.Constants.AddressMaxLength} characters.");
+            }
+
+            public static class EmailVerification
+            {
+                public static readonly Error EmailRequired = new(
+                    "Person.EmailVerification.EmailRequired",
+                    "An email address is required for verification.");
+
+                public static readonly Error InvalidOrExpired = new(
+                    "Person.EmailVerification.InvalidOrExpired",
+                    "The verification link is invalid or has expired.");
+
+                public static readonly Error ResendTooSoon = new(
+                    "Person.EmailVerification.ResendTooSoon",
+                    "Wait before requesting another verification link.");
+
+                public static readonly Error ResendLimitExceeded = new(
+                    "Person.EmailVerification.ResendLimitExceeded",
+                    "The verification link resend limit has been reached.");
+            }
+
+            public static class Gender
+            {
+                public static readonly Error Invalid = new(
+                    "Person.Gender.Invalid",
+                    "Invalid gender value.");
             }
         }
 
@@ -120,10 +168,6 @@ public static class DomainErrors
         {
             public static class Name
             {
-                public static readonly Error Empty = new(
-                    "Gym.Name.Empty",
-                    "Gym name cannot be empty.");
-
                 public static readonly Error TooShort = new(
                     "Gym.Name.TooShort",
                     $"Gym name must be at least {Domain.Entities.Gym.Constants.NameMinLength} characters long.");
@@ -310,6 +354,10 @@ public static class DomainErrors
                 public static readonly Error Required = new(
                     "Payment.PaymentDate.Required",
                     "Payment date is required.");
+
+                public static readonly Error InTheFuture = new(
+                    "Payment.PaymentDate.InTheFuture",
+                    "Payment date cannot be in the future.");
             }
 
             public static class Notes
@@ -339,21 +387,6 @@ public static class DomainErrors
 
         public static class User
         {
-            public static class Username
-            {
-                public static readonly Error Empty = new(
-                    "User.Username.Empty",
-                    "Username cannot be empty.");
-
-                public static readonly Error TooShort = new(
-                    "User.Username.TooShort",
-                    $"Username must be at least {Domain.Entities.User.Constants.UsernameMinLength} characters long.");
-
-                public static readonly Error TooLong = new(
-                    "User.Username.TooLong",
-                    $"Username cannot be longer than {Domain.Entities.User.Constants.UsernameMaxLength} characters.");
-            }
-
             public static class Password
             {
                 public static readonly Error Empty = new(
@@ -373,10 +406,12 @@ public static class DomainErrors
                 public static readonly Error Required = new(
                     "WorkoutPlan.Name.Required",
                     "Workout plan name is required.");
+
                 public static readonly Error TooLong = new(
                     "WorkoutPlan.Name.TooLong",
                     $"Workout plan name cannot be longer than {Domain.Entities.WorkoutPlan.Constants.NameMaxLength} characters.");
             }
+
             public static class Description
             {
                 public static readonly Error TooLong = new(
@@ -444,15 +479,15 @@ public static class DomainErrors
                 "RefreshToken.AlreadyRevoked",
                 "The refresh token has already been revoked.");
 
-            public static class Token
+            public static class TokenHash
             {
                 public static readonly Error Empty = new(
-                    "RefreshToken.Token.Empty",
+                    "RefreshToken.TokenHash.Empty",
                     "Refresh token cannot be empty.");
 
                 public static readonly Error TooLong = new(
-                    "RefreshToken.Token.TooLong",
-                    $"Refresh token cannot be longer than {Domain.Entities.RefreshToken.Constants.TokenMaxLength} characters.");
+                    "RefreshToken.TokenHash.TooLong",
+                    $"Refresh token cannot be longer than {Domain.Entities.RefreshToken.Constants.TokenHashMaxLength} characters.");
             }
 
             public static class ExpiresAt
@@ -460,6 +495,13 @@ public static class DomainErrors
                 public static readonly Error Required = new(
                     "RefreshToken.ExpiresAt.Required",
                     "Refresh token expiration date is required.");
+            }
+
+            public static class ReplacedByTokenHash
+            {
+                public static readonly Error TooLong = new(
+                    "RefreshToken.ReplacedByTokenHash.TooLong",
+                    $"Replaced by token hash cannot be longer than {Domain.Entities.RefreshToken.Constants.ReplacedByTokenHashMaxLength} characters.");
             }
         }
     }

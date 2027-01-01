@@ -11,6 +11,22 @@ public sealed class WorkoutPlanExerciseTests
     private static readonly Id WorkoutPlanId = Id.FromDatabase(10);
     private static readonly Id ExerciseId = Id.FromDatabase(20);
 
+    private static WorkoutPlanExercise CreateValidEntity()
+    {
+        var result = WorkoutPlanExercise.Create(
+            WorkoutPlanId,
+            ExerciseId,
+            4,
+            10,
+            60m,
+            90,
+            1,
+            "Initial notes");
+
+        result.IsSuccess.Should().BeTrue();
+        return result.Value;
+    }
+
     #region Create
 
     [Fact]
@@ -56,12 +72,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 3,
-            reps: null,
-            weight: null,
-            restSeconds: null,
-            displayOrder: 1,
-            notes: null);
+            3,
+            null,
+            null,
+            null,
+            1,
+            null);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -81,12 +97,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 1,
-            reps: 1,
-            weight: 0m,
-            restSeconds: 0,
-            displayOrder: 0,
-            notes: maxLengthNotes);
+            1,
+            1,
+            0m,
+            0,
+            0,
+            maxLengthNotes);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -105,12 +121,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 0,
-            reps: 10,
-            weight: 50m,
-            restSeconds: 60,
-            displayOrder: 1,
-            notes: null);
+            0,
+            10,
+            50m,
+            60,
+            1,
+            null);
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -126,12 +142,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 3,
-            reps: 0,
-            weight: 50m,
-            restSeconds: 60,
-            displayOrder: 1,
-            notes: null);
+            3,
+            0,
+            50m,
+            60,
+            1,
+            null);
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -147,12 +163,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 3,
-            reps: 10,
-            weight: -0.01m,
-            restSeconds: 60,
-            displayOrder: 1,
-            notes: null);
+            3,
+            10,
+            -0.01m,
+            60,
+            1,
+            null);
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -168,12 +184,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 3,
-            reps: 10,
-            weight: 50m,
-            restSeconds: -1,
-            displayOrder: 1,
-            notes: null);
+            3,
+            10,
+            50m,
+            -1,
+            1,
+            null);
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -192,12 +208,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 3,
-            reps: 10,
-            weight: 50m,
-            restSeconds: 60,
-            displayOrder: 1,
-            notes: notes);
+            3,
+            10,
+            50m,
+            60,
+            1,
+            notes);
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -216,12 +232,12 @@ public sealed class WorkoutPlanExerciseTests
         var result = WorkoutPlanExercise.Create(
             WorkoutPlanId,
             ExerciseId,
-            sets: 0,
-            reps: 0,
-            weight: -1m,
-            restSeconds: -1,
-            displayOrder: 1,
-            notes: notes);
+            0,
+            0,
+            -1m,
+            -1,
+            1,
+            notes);
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -248,12 +264,12 @@ public sealed class WorkoutPlanExerciseTests
 
         // Act
         var result = entity.Update(
-            sets: 5,
-            reps: 12,
-            weight: 85.25m,
-            restSeconds: 120,
-            displayOrder: 3,
-            notes: "  Slow eccentric  ");
+            5,
+            12,
+            85.25m,
+            120,
+            3,
+            "  Slow eccentric  ");
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -273,12 +289,12 @@ public sealed class WorkoutPlanExerciseTests
 
         // Act
         var result = entity.Update(
-            sets: 3,
-            reps: null,
-            weight: null,
-            restSeconds: null,
-            displayOrder: 2,
-            notes: null);
+            3,
+            null,
+            null,
+            null,
+            2,
+            null);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -298,12 +314,12 @@ public sealed class WorkoutPlanExerciseTests
 
         // Act
         var result = entity.Update(
-            sets: 0,
-            reps: 0,
-            weight: -5m,
-            restSeconds: -10,
-            displayOrder: 9,
-            notes: new string('B', WorkoutPlanExercise.Constants.NotesMaxLength + 1));
+            0,
+            0,
+            -5m,
+            -10,
+            9,
+            new string('B', WorkoutPlanExercise.Constants.NotesMaxLength + 1));
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -318,20 +334,4 @@ public sealed class WorkoutPlanExerciseTests
     }
 
     #endregion
-
-    private static WorkoutPlanExercise CreateValidEntity()
-    {
-        var result = WorkoutPlanExercise.Create(
-            WorkoutPlanId,
-            ExerciseId,
-            sets: 4,
-            reps: 10,
-            weight: 60m,
-            restSeconds: 90,
-            displayOrder: 1,
-            notes: "Initial notes");
-
-        result.IsSuccess.Should().BeTrue();
-        return result.Value;
-    }
 }

@@ -22,13 +22,10 @@ internal sealed class AttendanceRepository : Repository<Attendance>, IAttendance
         Id? excludedAttendanceId = null,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<Attendance> query = _dbContext.Set<Attendance>()
+        var query = _dbContext.Set<Attendance>()
             .Where(a => a.MemberId == memberId && a.CheckOut == null);
 
-        if (excludedAttendanceId is not null)
-        {
-            query = query.Where(a => a.Id != excludedAttendanceId);
-        }
+        if (excludedAttendanceId is not null) query = query.Where(a => a.Id != excludedAttendanceId);
 
         return query.AnyAsync(cancellationToken);
     }

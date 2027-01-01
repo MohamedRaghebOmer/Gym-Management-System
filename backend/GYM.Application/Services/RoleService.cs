@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.Role;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
@@ -15,9 +15,9 @@ public sealed class RoleService :
     ServiceBase<Role, RoleResponseDto, CreateRoleDto, UpdateRoleDto>,
     IRoleService
 {
+    private readonly ILogger<RoleService> _logger;
     private readonly IRoleRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<RoleService> _logger;
 
     public RoleService(
         IRoleRepository repo,

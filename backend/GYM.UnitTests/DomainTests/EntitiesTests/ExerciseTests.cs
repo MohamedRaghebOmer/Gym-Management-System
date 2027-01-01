@@ -47,10 +47,9 @@ public sealed class ExerciseTests
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
 
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.Name.Empty.Code);
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.MuscleGroup.Empty.Code);
+        validationErrors.Errors.Should().Contain(error => error.Code == DomainErrors.Entities.Exercise.Name.Empty.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.MuscleGroup.Empty.Code);
     }
 
     [Fact]
@@ -67,12 +66,12 @@ public sealed class ExerciseTests
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
 
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.Description.TooLong.Code);
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.Instructions.TooLong.Code);
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.VideoUrl.TooLong.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.Description.TooLong.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.Instructions.TooLong.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.VideoUrl.TooLong.Code);
     }
 
     [Fact]
@@ -88,8 +87,8 @@ public sealed class ExerciseTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.VideoUrl.InvalidFormat.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.VideoUrl.InvalidFormat.Code);
     }
 
     [Fact]
@@ -149,12 +148,11 @@ public sealed class ExerciseTests
 
         result.IsFailure.Should().BeTrue();
         var validationErrors = result.Error.Should().BeOfType<ValidationErrors>().Subject;
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.Name.Empty.Code);
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.MuscleGroup.TooLong.Code);
-        validationErrors.Errors.Should().Contain(
-            error => error.Code == DomainErrors.Entities.Exercise.VideoUrl.InvalidFormat.Code);
+        validationErrors.Errors.Should().Contain(error => error.Code == DomainErrors.Entities.Exercise.Name.Empty.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.MuscleGroup.TooLong.Code);
+        validationErrors.Errors.Should()
+            .Contain(error => error.Code == DomainErrors.Entities.Exercise.VideoUrl.InvalidFormat.Code);
 
         exercise.Name.Should().Be(originalName);
         exercise.MuscleGroup.Should().Be(originalMuscleGroup);

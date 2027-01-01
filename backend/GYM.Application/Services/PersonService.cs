@@ -1,4 +1,4 @@
-﻿using GYM.Application.Abstractions;
+﻿using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.Person;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
@@ -15,9 +15,9 @@ public sealed class PersonService
     : ServiceBase<Person, PersonResponseDto, CreatePersonDto, UpdatePersonDto>,
         IPersonService
 {
+    private readonly ILogger<PersonService> _logger;
     private readonly IPersonRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<PersonService> _logger;
 
     public PersonService(
         IPersonRepository repo,
@@ -72,21 +72,18 @@ public sealed class PersonService
                 }
             }
 
-            Result<DateOfBirth>? dateOfBirthResult = null;
-            if (dto.DateOfBirth is not null)
+            var dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth);
+            if (dateOfBirthResult.IsFailure)
             {
-                dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth.Value);
-                if (dateOfBirthResult.IsFailure)
-                {
-                    _logger.LogWarning("Failed to create Person: Invalid Date of Birth {dto.DateOfBirth}", dto.DateOfBirth);
-                    if (dateOfBirthResult.Error is ValidationErrors ve)
-                        errors.AddRange(ve.Errors);
-                    else
-                        errors.Add(dateOfBirthResult.Error);
-                }
+                _logger.LogWarning("Failed to create Person: Invalid Date of Birth {dto.DateOfBirth}",
+                    dto.DateOfBirth);
+                if (dateOfBirthResult.Error is ValidationErrors ve)
+                    errors.AddRange(ve.Errors);
+                else
+                    errors.Add(dateOfBirthResult.Error);
             }
 
-            var validateResult = Person.Validate(dto.FullName, dto.Address);
+            var validateResult = Person.Validate(dto.FullName, dto.Gender, dto.Address);
             if (validateResult.IsFailure)
             {
                 if (validateResult.Error is ValidationErrors validationErrors)
@@ -107,7 +104,7 @@ public sealed class PersonService
                 dto.FullName,
                 phoneResult.Value,
                 emailResult?.Value,
-                dateOfBirthResult?.Value,
+                dateOfBirthResult.Value,
                 dto.Gender,
                 dto.Address);
 
@@ -123,7 +120,6 @@ public sealed class PersonService
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success(personResult.Value.Id.Value);
-
         }
         catch (Exception e)
         {
@@ -174,20 +170,16 @@ public sealed class PersonService
                 }
             }
 
-            Result<DateOfBirth>? dateOfBirthResult = null;
-            if (dto.DateOfBirth is not null)
+            var dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth);
+            if (dateOfBirthResult.IsFailure)
             {
-                dateOfBirthResult = DateOfBirth.Create(dto.DateOfBirth.Value);
-                if (dateOfBirthResult.IsFailure)
-                {
-                    if (dateOfBirthResult.Error is ValidationErrors ve)
-                        errors.AddRange(ve.Errors);
-                    else
-                        errors.Add(dateOfBirthResult.Error);
-                }
+                if (dateOfBirthResult.Error is ValidationErrors ve)
+                    errors.AddRange(ve.Errors);
+                else
+                    errors.Add(dateOfBirthResult.Error);
             }
 
-            var validateResult = Person.Validate(dto.FullName, dto.Address);
+            var validateResult = Person.Validate(dto.FullName, dto.Gender, dto.Address);
             if (validateResult.IsFailure)
             {
                 if (validateResult.Error is ValidationErrors validationErrors)
@@ -198,7 +190,8 @@ public sealed class PersonService
 
             if (errors.Count > 0)
             {
-                _logger.LogWarning("Failed to update Person: Invalid Person data {errors}", string.Join(", ", errors.Select(e => e.Message)));
+                _logger.LogWarning("Failed to update Person: Invalid Person data {errors}",
+                    string.Join(", ", errors.Select(e => e.Message)));
                 return Result.Failure<int>(new ValidationErrors(errors.ToArray()));
             }
 
@@ -206,16 +199,14 @@ public sealed class PersonService
                 idResult.Value,
                 cancellationToken);
             if (person is null)
-            {
                 return Result.Failure<int>(
                     ServiceErrors.Common.NotFound);
-            }
 
             var personResult = person.Update(
                 dto.FullName,
                 phoneResult.Value,
                 emailResult?.Value,
-                dateOfBirthResult?.Value,
+                dateOfBirthResult.Value,
                 dto.Gender,
                 dto.Address);
             if (personResult.IsFailure)
@@ -232,7 +223,6 @@ public sealed class PersonService
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success();
-
         }
         catch (Exception e)
         {

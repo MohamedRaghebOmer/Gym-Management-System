@@ -9,20 +9,38 @@ services:
       dockerfile: GYM.API/Dockerfile
 
     environment:
-      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE__ENVIRONMENT:-Development}
 
-      Jwt__Key: ${JWT_KEY?JWT_KEY is required}
-      Jwt__Issuer: ${JWT_ISSUER?JWT_ISSUER is required}
-      Jwt__Audience: ${JWT_AUDIENCE?JWT_AUDIENCE is required}
+      # JWT
+      JWT__ISSUER: ${JWT__ISSUER:?JWT__ISSUER is required}
+      JWT__AUDIENCE: ${JWT__AUDIENCE:?JWT__AUDIENCE is required}
+      JWT__KEY_ID: ${JWT__KEY_ID:?JWT__KEY_ID is required}
+      JWT__ACCESS_TOKEN_MINUTES: ${JWT__ACCESS_TOKEN_MINUTES:-5}
+      JWT__REFRESH_TOKEN_DAYS: ${JWT__REFRESH_TOKEN_DAYS:-30}
+
+      # JWT RSA Keys
+      JWT__PRIVATE_KEY__BASE64: ${JWT__PRIVATE_KEY__BASE64:?JWT__PRIVATE_KEY__BASE64 is required}
+      JWT__PUBLIC__KEY__BASE64: ${JWT__PUBLIC__KEY__BASE64:?JWT__PUBLIC__KEY__BASE64 is required}
+
+      # Email Verification (Resend)
+      RESEND_API_KEY: ${RESEND_API_KEY:?RESEND_API_KEY is required}
+      EMAIL__VERIFICATIONURL: ${EMAIL__VERIFICATIONURL:?EMAIL__VERIFICATIONURL is required}
+      EMAIL__FROMEMAIL: ${EMAIL__FROMEMAIL:-noreply@mail.mohamedragheb.dev}
+      EMAIL__FROMNAME: ${EMAIL__FROMNAME:-GYM Management}
+
+      # Google OAuth
+      GOOGLE__CLIENTID: ${GOOGLE__CLIENTID:?GOOGLE__CLIENTID is required}
+      GOOGLE__CLIENTSECRET: ${GOOGLE__CLIENTSECRET:?GOOGLE__CLIENTSECRET is required}
 
       # HTTP
       ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_HTTP_PORT: 8080
 
       # HTTPS
       ASPNETCORE_HTTPS_PORTS: 8081
       ASPNETCORE_HTTPS_PORT: 8081
 
-      # HTTPS certificate
+      # HTTPS Certificate
       ASPNETCORE_Kestrel__Certificates__Default__Path: /https/gymapi.pfx
       ASPNETCORE_Kestrel__Certificates__Default__Password: ${HTTPS_CERTIFICATE_PASSWORD:?HTTPS_CERTIFICATE_PASSWORD is required}
 
@@ -30,18 +48,17 @@ services:
       ConnectionStrings__DefaultConnection: >-
         Host=gym.postgres;
         Port=5432;
-        Database=${POSTGRES_DB:?POSTGRES_DB is required};
-        Username=${POSTGRES_USER:?POSTGRES_USER is required};
-        Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+        Database=${POSTGRES__DB:?POSTGRES__DB is required};
+        Username=${POSTGRES__USER:?POSTGRES__USER is required};
+        Password=${POSTGRES__PASSWORD:?POSTGRES__PASSWORD is required}
 
       # Redis
       ConnectionStrings__Redis: >-
-        gym.redis:6379,
-        password=${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+        gym.redis:6379,password=${REDIS__PASSWORD:?REDIS__PASSWORD is required}
 
     ports:
-      - "${API_HTTP_PORT:-8080}:8080"
-      - "${API_HTTPS_PORT:-8081}:8081"
+      - "${API__HTTP__PORT:-8080}:8080"
+      - "${API__HTTPS__PORT:-8081}:8081"
 
     volumes:
       - "${USERPROFILE}/.aspnet/https:/https:ro"
@@ -58,9 +75,12 @@ services:
     build:
       context: ./../frontend
       dockerfile: Dockerfile
+
     container_name: gym-frontend
+
     ports:
       - "3000:80"
+
     depends_on:
       - gym.api
 
@@ -68,12 +88,12 @@ services:
     image: postgres:18.6
 
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
-      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES__DB:?POSTGRES__DB is required}
+      POSTGRES_USER: ${POSTGRES__USER:?POSTGRES__USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES__PASSWORD:?POSTGRES__PASSWORD is required}
 
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES__PORT:-5432}:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql
@@ -92,17 +112,15 @@ services:
     image: redis:8.10.1
 
     command:
-      [
-        "redis-server",
-        "--requirepass",
-        "${REDIS_PASSWORD:?REDIS_PASSWORD is required}",
-      ]
+      - redis-server
+      - --requirepass
+      - ${REDIS__PASSWORD:?REDIS__PASSWORD is required}
 
     environment:
-      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      REDISCLI_AUTH: ${REDIS__PASSWORD:?REDIS__PASSWORD is required}
 
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "${REDIS__PORT:-6379}:6379"
 
     volumes:
       - redis_data:/data

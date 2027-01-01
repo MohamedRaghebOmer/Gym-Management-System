@@ -1,4 +1,4 @@
-using GYM.Application.Abstractions;
+using GYM.Application.Abstractions.Services;
 using GYM.Application.DTOs.Subscription;
 using GYM.Application.Errors;
 using GYM.Application.ServicesInterfaces;
@@ -16,11 +16,11 @@ public sealed class SubscriptionService :
     ServiceBase<Subscription, SubscriptionResponseDto, CreateSubscriptionDto, SubscriptionUpdateDto>,
     ISubscriptionService
 {
-    private readonly ISubscriptionRepository _repo;
+    private readonly ILogger<SubscriptionService> _logger;
     private readonly IMemberRepository _memberRepo;
     private readonly IMembershipPlanRepository _membershipPlanRepo;
+    private readonly ISubscriptionRepository _repo;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<SubscriptionService> _logger;
 
     public SubscriptionService(
         ISubscriptionRepository repo,
@@ -57,14 +57,19 @@ public sealed class SubscriptionService :
             if (priceResult.IsFailure)
                 errors.Add(priceResult.Error);
 
+            int? memberGymId = null;
             if (memberIdResult.IsSuccess)
             {
-                var memberExists =
-                    await _memberRepo.ExistsAsync(
-                        memberIdResult.Value, cancellationToken);
+                var member =
+                    await _memberRepo.GetByIdAsync(
+                        memberIdResult.Value,
+                        cancellationToken,
+                        m => m.Person);
 
-                if (!memberExists)
+                if (member == null)
                     errors.Add(ServiceErrors.Common.NotFound);
+                else
+                    memberGymId = member.Person.GymId.Value;
 
                 var hasOverlappingActiveSubscription =
                     await _repo.HasOverlappingActiveSubscriptionAsync(
@@ -80,12 +85,14 @@ public sealed class SubscriptionService :
 
             if (membershipPlanIdResult.IsSuccess)
             {
-                var membershipPlanExists =
-                    await _membershipPlanRepo.ExistsAsync(
+                var membershipPlan =
+                    await _membershipPlanRepo.GetByIdAsync(
                         membershipPlanIdResult.Value, cancellationToken);
 
-                if (!membershipPlanExists)
+                if (membershipPlan == null)
                     errors.Add(ServiceErrors.Common.NotFound);
+                else if (memberGymId.HasValue && membershipPlan.GymId.Value != memberGymId.Value)
+                    errors.Add(ServiceErrors.Subscription.MembershipPlan.GymMismatch);
             }
 
             if (errors.Count > 0)
@@ -174,7 +181,8 @@ public sealed class SubscriptionService :
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unexpected error occurred while updating subscription {SubscriptionId}.", subscriptionId);
+            _logger.LogError(ex, "An unexpected error occurred while updating subscription {SubscriptionId}.",
+                subscriptionId);
             return Result.Failure(ServiceErrors.Common.Unexpected);
         }
     }

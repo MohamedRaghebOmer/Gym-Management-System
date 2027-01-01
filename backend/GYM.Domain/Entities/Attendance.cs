@@ -9,29 +9,34 @@ public sealed class Attendance : Entity
 {
     private Attendance(
         Id memberId,
-        DateTime checkIn,
-        DateTime? checkOut)
+        DateTimeOffset checkIn,
+        DateTimeOffset? checkOut)
     {
         MemberId = memberId;
         CheckIn = checkIn;
         CheckOut = checkOut;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DateTimeOffset.UtcNow;
     }
 
-    private Attendance() { } // For EF Core
+    private Attendance()
+    {
+    } // For EF Core
 
     public Id MemberId { get; private set; } = default!;
-    public DateTime CheckIn { get; private set; }
-    public DateTime? CheckOut { get; private set; }
-    public DateTime CreatedAt { get; private init; }
+    public DateTimeOffset CheckIn { get; private set; }
+    public DateTimeOffset? CheckOut { get; private set; }
+    public DateTimeOffset CreatedAt { get; private init; }
 
     public Member? Member { get; private set; }
 
     public static Result<Attendance> Create(
         Id memberId,
-        DateTime checkIn,
-        DateTime? checkOut)
+        DateTimeOffset checkIn,
+        DateTimeOffset? checkOut)
     {
+        checkIn = checkIn.ToUniversalTime();
+        checkOut = checkOut?.ToUniversalTime();
+
         var result = Validate(checkIn, checkOut);
         if (result.IsFailure)
             return Result.Failure<Attendance>(result.Error);
@@ -40,9 +45,12 @@ public sealed class Attendance : Entity
     }
 
     public Result Update(
-        DateTime checkIn,
-        DateTime? checkOut)
+        DateTimeOffset checkIn,
+        DateTimeOffset? checkOut)
     {
+        checkIn = checkIn.ToUniversalTime();
+        checkOut = checkOut?.ToUniversalTime();
+
         var result = Validate(checkIn, checkOut);
         if (result.IsFailure)
             return Result.Failure(result.Error);
@@ -54,8 +62,8 @@ public sealed class Attendance : Entity
     }
 
     private static Result Validate(
-        DateTime checkIn,
-        DateTime? checkOut)
+        DateTimeOffset checkIn,
+        DateTimeOffset? checkOut)
     {
         List<Error> errors = [];
 
