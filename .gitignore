@@ -11,14 +11,22 @@ docker-compose.dcproj.user
 .dev.vars*
 secrets/
 
-# Environment variables
+# Environment files
 .env
 .env.*
 !.env.example
+!.env.*.example
+
+# Local deployment environment files
 *.local.env
-backend/deploy.local.env
 !*.local.env.example
 !backend/deploy.local.env.example
+
+# Wrangler
+.wrangler/
+
+# Secrets
+secrets/(Remove ignored files from Git tracking)
 
 # User-specific files
 *.rsuser
