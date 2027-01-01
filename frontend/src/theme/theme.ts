@@ -241,6 +241,13 @@ const buildTheme = (mode: ThemeMode): Theme => {
           backgroundColor: palette.text.secondary,
         },
         "::selection": { backgroundColor: alpha(palette.primary.main, 0.35) },
+        "input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active":
+          {
+            WebkitTextFillColor: palette.text.primary,
+            caretColor: palette.text.primary,
+            transition:
+              "background-color 50000s ease-in-out 0s, color 50000s ease-in-out 0s",
+          },
       },
     },
 

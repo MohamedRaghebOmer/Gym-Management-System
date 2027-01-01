@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type MouseEvent,
   type SubmitEvent,
 } from "react";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
@@ -22,6 +23,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Link from "@mui/material/Link";
 import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
+import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -69,6 +71,62 @@ interface ProblemDetails {
   errors?: Record<string, string[]>;
 }
 
+interface CountryCodeOption {
+  code: string;
+  dialCode: string;
+  label: string;
+}
+
+const COUNTRY_CODES: CountryCodeOption[] = [
+  { code: "EG", dialCode: "+20", label: "Egypt" },
+  { code: "SA", dialCode: "+966", label: "Saudi Arabia" },
+  { code: "AE", dialCode: "+971", label: "United Arab Emirates" },
+  { code: "KW", dialCode: "+965", label: "Kuwait" },
+  { code: "QA", dialCode: "+974", label: "Qatar" },
+  { code: "BH", dialCode: "+973", label: "Bahrain" },
+  { code: "OM", dialCode: "+968", label: "Oman" },
+  { code: "JO", dialCode: "+962", label: "Jordan" },
+  { code: "LB", dialCode: "+961", label: "Lebanon" },
+  { code: "IQ", dialCode: "+964", label: "Iraq" },
+  { code: "PS", dialCode: "+970", label: "Palestine" },
+  { code: "MA", dialCode: "+212", label: "Morocco" },
+  { code: "DZ", dialCode: "+213", label: "Algeria" },
+  { code: "TN", dialCode: "+216", label: "Tunisia" },
+  { code: "LY", dialCode: "+218", label: "Libya" },
+  { code: "SD", dialCode: "+249", label: "Sudan" },
+  { code: "US", dialCode: "+1", label: "United States" },
+  { code: "CA", dialCode: "+1", label: "Canada" },
+  { code: "GB", dialCode: "+44", label: "United Kingdom" },
+  { code: "DE", dialCode: "+49", label: "Germany" },
+  { code: "FR", dialCode: "+33", label: "France" },
+  { code: "IT", dialCode: "+39", label: "Italy" },
+  { code: "ES", dialCode: "+34", label: "Spain" },
+  { code: "NL", dialCode: "+31", label: "Netherlands" },
+  { code: "BE", dialCode: "+32", label: "Belgium" },
+  { code: "CH", dialCode: "+41", label: "Switzerland" },
+  { code: "SE", dialCode: "+46", label: "Sweden" },
+  { code: "NO", dialCode: "+47", label: "Norway" },
+  { code: "TR", dialCode: "+90", label: "Turkey" },
+  { code: "IN", dialCode: "+91", label: "India" },
+  { code: "PK", dialCode: "+92", label: "Pakistan" },
+  { code: "CN", dialCode: "+86", label: "China" },
+  { code: "JP", dialCode: "+81", label: "Japan" },
+  { code: "KR", dialCode: "+82", label: "South Korea" },
+  { code: "AU", dialCode: "+61", label: "Australia" },
+  { code: "NZ", dialCode: "+64", label: "New Zealand" },
+  { code: "BR", dialCode: "+55", label: "Brazil" },
+  { code: "MX", dialCode: "+52", label: "Mexico" },
+  { code: "ZA", dialCode: "+27", label: "South Africa" },
+  { code: "NG", dialCode: "+234", label: "Nigeria" },
+];
+
+const DEFAULT_COUNTRY = COUNTRY_CODES[0];
+
+function buildFullPhone(dialCode: string, nationalNumber: string): string {
+  const digits = nationalNumber.replace(/\D/g, "").replace(/^0+/, "");
+  return digits ? `${dialCode}${digits}` : "";
+}
+
 const INITIAL_VALUES: RegisterFormValues = {
   fullName: "",
   phone: "",
@@ -103,7 +161,7 @@ function validateStepOne(values: RegisterFormValues): FormErrors {
 
   if (!phone) errors.phone = "Phone number is required";
   else if (!PHONE_REGEX.test(phone)) {
-    errors.phone = "Use international format, for example +1234567890";
+    errors.phone = "Enter a valid phone number";
   }
 
   if (!values.email.trim()) {
@@ -268,6 +326,8 @@ export default function RegisterForm({
   onSubmit,
 }: RegisterFormProps) {
   const [step, setStep] = useState<1 | 2>(1);
+  const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY.code);
+  const [nationalPhone, setNationalPhone] = useState("");
   const [values, setValues] = useState<RegisterFormValues>(() => ({
     ...INITIAL_VALUES,
     email,
@@ -310,6 +370,42 @@ export default function RegisterForm({
       if (serverError) setServerError(null);
     };
 
+  const selectedCountryOption = useMemo(
+    () =>
+      COUNTRY_CODES.find((country) => country.code === selectedCountry) ??
+      DEFAULT_COUNTRY,
+    [selectedCountry],
+  );
+
+  const handleCountryCodeChange = (event: SelectChangeEvent<string>) => {
+    const nextCode = event.target.value;
+    setSelectedCountry(nextCode);
+    const nextCountry =
+      COUNTRY_CODES.find((country) => country.code === nextCode) ??
+      DEFAULT_COUNTRY;
+    setValues((current) => ({
+      ...current,
+      phone: buildFullPhone(nextCountry.dialCode, nationalPhone),
+    }));
+    if (serverFieldErrors.phone) {
+      setServerFieldErrors((current) => ({ ...current, phone: undefined }));
+    }
+    if (serverError) setServerError(null);
+  };
+
+  const handlePhoneNumberChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const raw = event.target.value.replace(/[^\d\s()-]/g, "");
+    setNationalPhone(raw);
+    setValues((current) => ({
+      ...current,
+      phone: buildFullPhone(selectedCountryOption.dialCode, raw),
+    }));
+    if (serverFieldErrors.phone) {
+      setServerFieldErrors((current) => ({ ...current, phone: undefined }));
+    }
+    if (serverError) setServerError(null);
+  };
+
   const handleTermsChange = (event: ChangeEvent<HTMLInputElement>) => {
     setValues((current) => ({ ...current, terms: event.target.checked }));
     if (serverFieldErrors.terms) {
@@ -317,7 +413,8 @@ export default function RegisterForm({
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
     setAttempted(true);
     clearServerErrors();
     const errors = validateStepOne(values);
@@ -517,16 +614,79 @@ export default function RegisterForm({
               <TextField
                 label="Phone Number"
                 required
-                value={values.phone}
-                onChange={handleChange("phone")}
+                value={nationalPhone}
+                onChange={handlePhoneNumberChange}
                 inputRef={phoneRef}
-                placeholder="+1234567890"
+                placeholder="100 123 4567"
                 error={Boolean(visibleErrors.phone)}
                 helperText={visibleErrors.phone}
                 fullWidth
-                autoComplete="tel"
+                autoComplete="tel-national"
                 disabled={isSubmitting}
                 sx={fieldSx}
+                slotProps={{
+                  inputLabel: { shrink: true },
+                  htmlInput: { inputMode: "tel" },
+                  input: {
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        sx={{
+                          mr: 1,
+                          pr: 0.75,
+                          borderRight: 1,
+                          borderColor: "divider",
+                          height: 28,
+                        }}
+                      >
+                        <Select
+                          value={selectedCountry}
+                          onChange={handleCountryCodeChange}
+                          variant="standard"
+                          disableUnderline
+                          disabled={isSubmitting}
+                          inputProps={{ "aria-label": "Country code" }}
+                          renderValue={(value) => {
+                            const country =
+                              COUNTRY_CODES.find((c) => c.code === value) ??
+                              DEFAULT_COUNTRY;
+                            return (
+                              <Typography
+                                component="span"
+                                variant="body2"
+                                sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
+                              >
+                                {country.code} {country.dialCode}
+                              </Typography>
+                            );
+                          }}
+                          MenuProps={{
+                            slotProps: {
+                              paper: {
+                                sx: { maxHeight: 280 },
+                              },
+                            },
+                          }}
+                          sx={{
+                            fontSize: 14,
+                            "& .MuiSelect-select": {
+                              py: 0,
+                              pr: "20px !important",
+                              display: "flex",
+                              alignItems: "center",
+                            },
+                          }}
+                        >
+                          {COUNTRY_CODES.map((country) => (
+                            <MenuItem key={country.code} value={country.code}>
+                              {country.label} ({country.dialCode})
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
               />
               <TextField
                 label="Email"
@@ -744,6 +904,7 @@ export default function RegisterForm({
         >
           {step === 1 ? (
             <Button
+              key="sign-in-button"
               type="button"
               component={Link}
               href="/login"
@@ -755,6 +916,7 @@ export default function RegisterForm({
             </Button>
           ) : (
             <Button
+              key="back-button"
               type="button"
               variant="outlined"
               onClick={handleBack}
@@ -768,6 +930,7 @@ export default function RegisterForm({
 
           {step === 1 ? (
             <Button
+              key="continue-button"
               type="button"
               variant="contained"
               onClick={handleContinue}
@@ -778,6 +941,7 @@ export default function RegisterForm({
             </Button>
           ) : (
             <Button
+              key="create-account-button"
               type="submit"
               variant="contained"
               disabled={isSubmitting}

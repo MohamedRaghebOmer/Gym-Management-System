@@ -45,6 +45,9 @@ internal static class ServiceCollectionExtensions
             options.KnownProxies.Clear();
         });
 
+        services.AddHttpContextAccessor();
+        services.AddSingleton<GYM.Infrastructure.Services.Email.IEmailVerificationUrlResolver, EmailVerificationUrlResolver>();
+
         // Add TimeProvider as a singleton service to provide the current time.
         services.AddSingleton(TimeProvider.System);
 

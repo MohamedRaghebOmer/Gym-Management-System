@@ -14,7 +14,8 @@ namespace GYM.Infrastructure.Services.Email;
 public sealed class ResendEmailService(
     HttpClient httpClient,
     IOptions<ResendEmailOptions> options,
-    ILogger<ResendEmailService> logger) : IEmailService
+    ILogger<ResendEmailService> logger,
+    IEmailVerificationUrlResolver? urlResolver = null) : IEmailService
 {
     private const string IdempotencyKeyHeader = "Idempotency-Key";
     private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromSeconds(30);
@@ -28,7 +29,11 @@ public sealed class ResendEmailService(
         var settings = options.Value;
         ValidateSettings(settings);
 
-        var verificationUri = new UriBuilder(settings.VerificationUrl)
+        var baseVerificationUrl = urlResolver is not null
+            ? urlResolver.ResolveVerificationUrl(settings.VerificationUrl)
+            : settings.VerificationUrl;
+
+        var verificationUri = new UriBuilder(baseVerificationUrl)
         {
             Query =
                 $"token={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(recipient)}"

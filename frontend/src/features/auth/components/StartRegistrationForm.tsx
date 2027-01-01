@@ -171,13 +171,13 @@ export default function StartRegistrationForm({
             variant="h1"
             sx={{ fontSize: { xs: 30, sm: 38 } }}
           >
-            {step === "email" ? "Continue with email" : "Enter your password"}
+            {step === "email" ? "Enter your email" : "Enter your password"}
           </Typography>
-          <Typography sx={{ mt: 0.5, color: "text.secondary" }}>
-            {step === "email"
-              ? "We'll sign you in if your email is verified, or send a verification link."
-              : "Sign in to your existing account to continue."}
-          </Typography>
+          {step === "password" && (
+            <Typography sx={{ mt: 0.5, color: "text.secondary" }}>
+              Sign in to your existing account to continue.
+            </Typography>
+          )}
         </Box>
 
         <TextField
