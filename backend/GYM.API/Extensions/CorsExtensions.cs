@@ -63,4 +63,31 @@ internal static class CorsExtensions
 
         return trustedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase);
     }
+
+    public static bool IsTrustedGoogleRedirectUri(
+        string? redirectUri,
+        IHostEnvironment environment)
+    {
+        if (string.IsNullOrWhiteSpace(redirectUri))
+            return true;
+
+        if (string.Equals(redirectUri.Trim(), "postmessage", StringComparison.Ordinal))
+            return true;
+
+        if (!Uri.TryCreate(redirectUri.Trim(), UriKind.Absolute, out var uri))
+            return false;
+
+        if (uri.Scheme is not ("http" or "https"))
+            return false;
+
+        if (!string.Equals(uri.AbsolutePath, "/auth/google/callback", StringComparison.Ordinal))
+            return false;
+
+        var origin = $"{uri.Scheme}://{uri.Authority}";
+        var trustedOrigins = environment.IsDevelopment()
+            ? DevelopmentOrigins
+            : ProductionOrigins;
+
+        return trustedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase);
+    }
 }

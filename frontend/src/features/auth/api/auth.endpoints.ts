@@ -6,6 +6,7 @@ export const AUTH_ENDPOINTS = {
   REGISTER: `${AUTH_BASE_URL}/register`,
   COMPLETE_REGISTRATION: `${AUTH_BASE_URL}/complete-registration`,
   LOGIN: `${AUTH_BASE_URL}/login`,
+  GOOGLE: `${AUTH_BASE_URL}/google`,
   VERIFY_EMAIL: `${AUTH_BASE_URL}/verify-email`,
   RESEND_VERIFICATION: `${AUTH_BASE_URL}/resend-verification`,
   REFRESH: `${AUTH_BASE_URL}/refresh`,

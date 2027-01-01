@@ -4,6 +4,8 @@ import type {
   LoginRequest,
   RegisterRequest,
   AuthResponse,
+  GoogleAuthResponse,
+  GoogleLoginRequest,
   InitiateRegistrationResponse,
   VerifyEmailResponse,
 } from "../types/auth.types";
@@ -12,6 +14,16 @@ import type {
 
 export async function login(values: LoginRequest): Promise<AuthResponse> {
   const response = await apiClient.post(AUTH_ENDPOINTS.LOGIN, values);
+  return response.data;
+}
+
+export async function loginWithGoogle(
+  values: GoogleLoginRequest,
+): Promise<GoogleAuthResponse> {
+  const response = await apiClient.post<GoogleAuthResponse>(
+    AUTH_ENDPOINTS.GOOGLE,
+    values,
+  );
   return response.data;
 }
 

@@ -6,10 +6,17 @@ internal sealed class EmailVerificationUrlResolver(
     IHostEnvironment environment,
     IHttpContextAccessor httpContextAccessor) : IEmailVerificationUrlResolver
 {
-    private const string DefaultDevelopmentVerificationUrl =
-        "http://localhost:5173/verify-email";
+    private const string DefaultDevelopmentOrigin = "http://localhost:5173";
+    private const string VerifyEmailPath = "/verify-email";
+    private const string ResetPasswordPath = "/reset-password";
 
-    public string ResolveVerificationUrl(string configuredUrl)
+    public string ResolveVerificationUrl(string configuredUrl) =>
+        ResolveUrl(configuredUrl, VerifyEmailPath);
+
+    public string ResolveResetPasswordUrl(string configuredUrl) =>
+        ResolveUrl(configuredUrl, ResetPasswordPath);
+
+    private string ResolveUrl(string configuredUrl, string path)
     {
         if (!environment.IsDevelopment())
             return configuredUrl;
@@ -32,10 +39,10 @@ internal sealed class EmailVerificationUrlResolver(
             originUri.Scheme is ("http" or "https") &&
             originUri.IsLoopback)
         {
-            var builder = new UriBuilder(originUri.Scheme, originUri.Host, originUri.Port, "/verify-email");
+            var builder = new UriBuilder(originUri.Scheme, originUri.Host, originUri.Port, path);
             return builder.Uri.AbsoluteUri;
         }
 
-        return DefaultDevelopmentVerificationUrl;
+        return $"{DefaultDevelopmentOrigin}{path}";
     }
 }

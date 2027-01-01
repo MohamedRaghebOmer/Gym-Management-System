@@ -61,6 +61,14 @@ public static class DependencyInjection
                 options => options.GetValidationError() is null,
                 "Resend email settings are missing or invalid.")
             .ValidateOnStart();
+        services.AddOptions<GoogleOAuthOptions>()
+            .Bind(configuration.GetSection(GoogleOAuthOptions.SectionName));
+        services.AddHttpClient<IGoogleOAuthClient, GoogleOAuthClient>((sp, client) =>
+        {
+            var googleOptions = sp.GetRequiredService<IOptions<GoogleOAuthOptions>>().Value;
+            client.Timeout = TimeSpan.FromSeconds(googleOptions.TimeoutSeconds);
+        });
+
         services.AddHttpClient<IEmailService, ResendEmailService>((sp, client) =>
         {
             var emailOptions = sp.GetRequiredService<IOptions<ResendEmailOptions>>().Value;

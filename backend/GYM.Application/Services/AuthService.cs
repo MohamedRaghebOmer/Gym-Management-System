@@ -32,6 +32,7 @@ public sealed class AuthService : IAuthService
     private readonly IRefreshTokenHasher _refreshTokenHasher;
     private readonly IRefreshTokenRepository _refreshTokenRepo;
     private readonly ITokenService _tokenService;
+    private readonly IGoogleOAuthClient _googleOAuthClient;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserRepository _userRepo;
 
@@ -63,7 +64,8 @@ public sealed class AuthService : IAuthService
         ITokenService tokenService,
         IRefreshTokenRepository refreshTokenRepo,
         ILogger<AuthService> logger,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IGoogleOAuthClient googleOAuthClient)
     {
         _gymRepo = gymRepo;
         _emailService = emailService;
@@ -78,6 +80,7 @@ public sealed class AuthService : IAuthService
         _refreshTokenRepo = refreshTokenRepo;
         _logger = logger;
         _unitOfWork = unitOfWork;
+        _googleOAuthClient = googleOAuthClient;
     }
 
     public async Task<Result<InitiateRegistrationResponseDto>> InitiateRegistrationAsync(
@@ -1086,6 +1089,156 @@ public sealed class AuthService : IAuthService
             generatedRefreshToken.Value,
             generatedRefreshToken.ExpiresAtUtc,
             request.RememberMe));
+    }
+
+    public async Task<Result<GoogleAuthResultDto>> LoginWithGoogleAsync(
+        GoogleLoginRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var redirectUri = string.IsNullOrWhiteSpace(request.RedirectUri)
+            ? "postmessage"
+            : request.RedirectUri.Trim();
+
+        var googleResult = await _googleOAuthClient.ExchangeAuthorizationCodeAsync(
+            request.Code,
+            redirectUri,
+            cancellationToken);
+
+        if (googleResult.IsFailure)
+            return Result.Failure<GoogleAuthResultDto>(googleResult.Error);
+
+        var emailResult = Email.Create(googleResult.Value.Email);
+        if (emailResult.IsFailure)
+            return Result.Failure<GoogleAuthResultDto>(emailResult.Error);
+
+        var email = emailResult.Value;
+        var user = await _userRepo.GetByEmailAsync(
+            email,
+            cancellationToken,
+            u => u.Person,
+            u => u.Role);
+
+        if (user is not null)
+        {
+            if (!user.IsActive)
+                return Result.Failure<GoogleAuthResultDto>(ServiceErrors.AuthService.UserNotActive);
+
+            if (user.Person is not null && !user.Person.EmailVerified)
+            {
+                var verifyResult = user.Person.VerifyEmail(DateTimeOffset.UtcNow);
+                if (verifyResult.IsFailure)
+                    return Result.Failure<GoogleAuthResultDto>(verifyResult.Error);
+            }
+
+            var generatedAccessToken = _tokenService.CreateAccessToken(user);
+            var generatedRefreshToken = _tokenService.CreateRefreshToken();
+
+            var createRefreshTokenResult = RefreshToken.Create(
+                user.Id,
+                _refreshTokenHasher.Hash(generatedRefreshToken.Value),
+                generatedRefreshToken.ExpiresAtUtc,
+                request.RememberMe);
+
+            if (createRefreshTokenResult.IsFailure)
+            {
+                _logger.LogError("An error occurred while creating a refresh token for Google login.");
+                return Result.Failure<GoogleAuthResultDto>(createRefreshTokenResult.Error);
+            }
+
+            _refreshTokenRepo.Add(createRefreshTokenResult.Value);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var authResponse = new AuthResponseDto(
+                user.Id.Value,
+                user.Username.Value,
+                user.Person?.Email?.Value,
+                generatedAccessToken.Value,
+                generatedAccessToken.ExpiresAtUtc);
+
+            return Result.Success(new GoogleAuthResultDto(
+                new GoogleAuthResponseDto(
+                    GoogleAuthResponseDto.AuthenticatedStatus,
+                    authResponse,
+                    RegistrationToken: null,
+                    Email: null),
+                generatedRefreshToken.Value,
+                generatedRefreshToken.ExpiresAtUtc,
+                request.RememberMe));
+        }
+
+        // New user: Google already verified email ownership, so create/update a verified
+        // pending registration session and send the user directly to /register/complete.
+        var emailHash = HashEmail(email.Value);
+        var existingPending = await _pendingRegistrationStore.GetByEmailHashAsync(
+            emailHash,
+            cancellationToken);
+
+        var registrationId = existingPending?.RegistrationId ?? Guid.NewGuid();
+        var lockId = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
+        var (_, rawRegistrationToken) = CreateRegistrationToken(registrationId);
+        var registrationTokenHash = _emailVerificationTokenHasher.Hash(rawRegistrationToken);
+        var expiresAtUtc = DateTimeOffset.UtcNow + RegistrationSessionLifetime;
+
+        var pendingData = new PendingRegistrationData(
+            registrationId,
+            email.Value,
+            emailHash,
+            VerificationTokenHash: string.Empty,
+            RegistrationTokenHash: registrationTokenHash,
+            RegistrationTokenExpiresAtUtc: expiresAtUtc);
+
+        if (existingPending is not null)
+        {
+            if (!await _pendingRegistrationStore.TryAcquireLockAsync(
+                    registrationId,
+                    lockId,
+                    Person.Constants.EmailVerificationTokenLifetime,
+                    cancellationToken))
+            {
+                return Result.Failure<GoogleAuthResultDto>(ServiceErrors.GoogleAuth.InvalidCode);
+            }
+
+            try
+            {
+                var updated = await _pendingRegistrationStore.UpdateAsync(
+                    pendingData,
+                    lockId,
+                    Person.Constants.EmailVerificationTokenLifetime,
+                    cancellationToken);
+
+                if (!updated)
+                    return Result.Failure<GoogleAuthResultDto>(ServiceErrors.GoogleAuth.InvalidCode);
+            }
+            finally
+            {
+                await ReleasePendingRegistrationLockAsync(registrationId, lockId);
+            }
+        }
+        else
+        {
+            var createResult = await _pendingRegistrationStore.TryCreateAsync(
+                pendingData,
+                lockId,
+                Person.Constants.EmailVerificationTokenLifetime,
+                cancellationToken);
+
+            try
+            {
+                if (createResult != PendingRegistrationCreationResult.Created)
+                    return Result.Failure<GoogleAuthResultDto>(ServiceErrors.GoogleAuth.InvalidCode);
+            }
+            finally
+            {
+                await ReleasePendingRegistrationLockAsync(registrationId, lockId);
+            }
+        }
+
+        return Result.Success(new GoogleAuthResultDto(
+            new GoogleAuthResponseDto(
+                GoogleAuthResponseDto.RegistrationRequiredStatus,
+                Auth: null,
+                RegistrationToken: rawRegistrationToken,
+                Email: email.Value)));
     }
 
     public async Task<Result<AuthResultDto>> RefreshAsync(

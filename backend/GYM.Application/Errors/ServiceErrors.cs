@@ -191,6 +191,25 @@ public static class ServiceErrors
             "The verification link is invalid or has expired. Request a new link and try again.");
     }
 
+    public static class GoogleAuth
+    {
+        public static readonly Error NotConfigured = new(
+            "GoogleAuth.NotConfigured",
+            "Google sign-in is not configured on the server.");
+
+        public static readonly Error InvalidCode = new(
+            "GoogleAuth.InvalidCode",
+            "Google sign-in could not be verified. Please try again.");
+
+        public static readonly Error EmailNotVerified = new(
+            "GoogleAuth.EmailNotVerified",
+            "Your Google account email address must be verified before signing in.");
+
+        public static readonly Error ProviderUnavailable = new(
+            "GoogleAuth.ProviderUnavailable",
+            "Unable to reach Google sign-in right now. Please try again.");
+    }
+
     public static class PasswordReset
     {
         public static readonly Error InvalidOrExpired = new(

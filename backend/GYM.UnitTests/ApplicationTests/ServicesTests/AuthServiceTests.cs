@@ -411,7 +411,8 @@ public sealed class AuthServiceTests
         Mock<IRedisService> RedisService,
         Mock<IEmailVerificationTokenHasher> EmailTokenHasher,
         Mock<IPendingRegistrationStore> PendingRegistrationStore,
-        Mock<ITokenService> TokenService) CreateService()
+        Mock<ITokenService> TokenService,
+        Mock<IGoogleOAuthClient> GoogleOAuthClient) CreateService()
     {
         var gymRepository = new Mock<IGymRepository>();
         var emailService = new Mock<IEmailService>();
@@ -424,6 +425,7 @@ public sealed class AuthServiceTests
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var redisService = new Mock<IRedisService>();
         var pendingRegistrationStore = new Mock<IPendingRegistrationStore>();
+        var googleOAuthClient = new Mock<IGoogleOAuthClient>();
         var unitOfWork = new Mock<IUnitOfWork>();
         var transaction = new Mock<IDbContextTransaction>().Object;
 
@@ -508,7 +510,8 @@ public sealed class AuthServiceTests
             tokenService.Object,
             refreshTokenRepository.Object,
             NullLogger<AuthService>.Instance,
-            unitOfWork.Object);
+            unitOfWork.Object,
+            googleOAuthClient.Object);
 
         return (
             service,
@@ -520,7 +523,100 @@ public sealed class AuthServiceTests
             redisService,
             emailTokenHasher,
             pendingRegistrationStore,
-            tokenService);
+            tokenService,
+            googleOAuthClient);
+    }
+
+    [Fact]
+    public async Task LoginWithGoogleAsync_ExistingActiveUser_AuthenticatesAndIssuesTokens()
+    {
+        var context = CreateService();
+        var person = CreatePersonWithEmail("google@example.com");
+        person.VerifyEmail(DateTimeOffset.UtcNow);
+        var user = CreateUserWithPerson(person);
+
+        context.GoogleOAuthClient
+            .Setup(client => client.ExchangeAuthorizationCodeAsync(
+                "valid-code",
+                "http://localhost:5173/auth/google/callback",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GoogleUserInfoDto("google@example.com", true, "Test User"));
+        context.UserRepository
+            .Setup(repo => repo.GetByEmailAsync(
+                It.IsAny<Email>(),
+                It.IsAny<CancellationToken>(),
+                It.IsAny<System.Linq.Expressions.Expression<Func<User, object>>[]>()))
+            .ReturnsAsync(user);
+
+        var result = await context.Service.LoginWithGoogleAsync(
+            new GoogleLoginRequestDto(
+                "valid-code",
+                RememberMe: true,
+                RedirectUri: "http://localhost:5173/auth/google/callback"));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Response.Status.Should().Be(GoogleAuthResponseDto.AuthenticatedStatus);
+        result.Value.Response.Auth.Should().NotBeNull();
+        result.Value.Response.Auth!.AccessToken.Should().Be("access-token");
+        result.Value.RefreshToken.Should().Be("refresh-token");
+        result.Value.RememberMe.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task LoginWithGoogleAsync_NewUser_ReturnsRegistrationRequiredWithToken()
+    {
+        var context = CreateService();
+        context.GoogleOAuthClient
+            .Setup(client => client.ExchangeAuthorizationCodeAsync(
+                "valid-code",
+                "postmessage",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GoogleUserInfoDto("newgoogle@example.com", true, "New User"));
+        context.UserRepository
+            .Setup(repo => repo.GetByEmailAsync(
+                It.IsAny<Email>(),
+                It.IsAny<CancellationToken>(),
+                It.IsAny<System.Linq.Expressions.Expression<Func<User, object>>[]>()))
+            .ReturnsAsync((User?)null);
+        context.PendingRegistrationStore
+            .Setup(store => store.GetByEmailHashAsync(
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PendingRegistrationData?)null);
+        context.PendingRegistrationStore
+            .Setup(store => store.TryCreateAsync(
+                It.IsAny<PendingRegistrationData>(),
+                It.IsAny<string>(),
+                TimeSpan.FromMinutes(30),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(PendingRegistrationCreationResult.Created);
+
+        var result = await context.Service.LoginWithGoogleAsync(
+            new GoogleLoginRequestDto("valid-code"));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Response.Status.Should().Be(GoogleAuthResponseDto.RegistrationRequiredStatus);
+        result.Value.Response.Email.Should().Be("newgoogle@example.com");
+        result.Value.Response.RegistrationToken.Should().NotBeNullOrWhiteSpace();
+        result.Value.RefreshToken.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task LoginWithGoogleAsync_InvalidCode_ReturnsFailure()
+    {
+        var context = CreateService();
+        context.GoogleOAuthClient
+            .Setup(client => client.ExchangeAuthorizationCodeAsync(
+                "bad-code",
+                "postmessage",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(GYM.Domain.Shared.Result.Failure<GoogleUserInfoDto>(ServiceErrors.GoogleAuth.InvalidCode));
+
+        var result = await context.Service.LoginWithGoogleAsync(
+            new GoogleLoginRequestDto("bad-code"));
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(ServiceErrors.GoogleAuth.InvalidCode);
     }
 
     private static void ConfigureRegistrationSession(
@@ -534,7 +630,8 @@ public sealed class AuthServiceTests
             Mock<IRedisService> RedisService,
             Mock<IEmailVerificationTokenHasher> EmailTokenHasher,
             Mock<IPendingRegistrationStore> PendingRegistrationStore,
-            Mock<ITokenService> TokenService) context,
+            Mock<ITokenService> TokenService,
+            Mock<IGoogleOAuthClient> GoogleOAuthClient) context,
         PendingRegistrationData registration)
     {
         context.PendingRegistrationStore

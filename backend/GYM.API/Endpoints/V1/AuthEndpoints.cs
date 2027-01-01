@@ -27,6 +27,10 @@ internal static class AuthEndpoints
             .AllowAnonymous()
             .WithName("Login");
 
+        group.MapPost("google", GoogleLoginAsync)
+            .AllowAnonymous()
+            .WithName("GoogleLogin");
+
         group.MapPost("verify-email", VerifyEmailAsync)
             .AllowAnonymous()
             .WithName("VerifyEmail");
@@ -112,6 +116,42 @@ internal static class AuthEndpoints
             cancellationToken);
 
         return ToHttpResult(result, httpContext, environment, configuration);
+    }
+
+    private static async Task<IResult> GoogleLoginAsync(
+        GoogleLoginRequestDto request,
+        IAuthService authService,
+        HttpContext httpContext,
+        IHostEnvironment environment,
+        IConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        if (!CorsExtensions.IsTrustedOrigin(httpContext, environment))
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+        if (!CorsExtensions.IsTrustedGoogleRedirectUri(request.RedirectUri, environment))
+            return Results.BadRequest("Invalid Google redirect URI.");
+
+        var result = await authService.LoginWithGoogleAsync(
+            request,
+            cancellationToken);
+
+        if (result.IsFailure)
+            return ToErrorHttpResult(result.Error);
+
+        if (result.Value.RefreshToken is not null &&
+            result.Value.RefreshTokenExpiresAtUtc is { } expiresAtUtc)
+        {
+            httpContext.Response.Cookies.Append(
+                RefreshCookieOptions.Name,
+                result.Value.RefreshToken,
+                RefreshCookieOptions.Create(
+                    environment,
+                    configuration,
+                    result.Value.RememberMe ? expiresAtUtc : null));
+        }
+
+        return Results.Ok(result.Value.Response);
     }
 
     private static async Task<IResult> VerifyEmailAsync(

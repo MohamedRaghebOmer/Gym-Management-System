@@ -76,7 +76,12 @@ public sealed class ResendEmailService(
         var settings = options.Value;
         ValidateSettings(settings);
 
-        var resetUri = new UriBuilder(settings.ResolveResetPasswordUrl())
+        var configuredResetUrl = settings.ResolveResetPasswordUrl();
+        var baseResetUrl = urlResolver is not null
+            ? urlResolver.ResolveResetPasswordUrl(configuredResetUrl)
+            : configuredResetUrl;
+
+        var resetUri = new UriBuilder(baseResetUrl)
         {
             Query = $"token={Uri.EscapeDataString(token)}"
         }.Uri;

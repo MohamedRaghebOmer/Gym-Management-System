@@ -9,6 +9,7 @@ origin)
 docker-compose.dcproj.user
 .wrangler
 .dev.vars*
+secrets/
 
 # Environment variables
 .env

@@ -53,6 +53,7 @@ interface LoginFormProps {
   onContinueWithEmail?: () => void;
   forgotPasswordHref?: string;
   signUpHref?: string;
+  initialError?: string | null;
   /** Replace the default brand mark with your own logo */
   logo?: ReactNode;
 }
@@ -312,6 +313,7 @@ export default function LoginForm({
   onContinueWithEmail,
   forgotPasswordHref = "/forgot-password",
   signUpHref = "/register",
+  initialError = null,
   logo,
 }: LoginFormProps) {
   const d = useDensity();
@@ -321,7 +323,7 @@ export default function LoginForm({
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(initialError);
 
   const identifierRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);

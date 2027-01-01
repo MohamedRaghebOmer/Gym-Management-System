@@ -306,7 +306,9 @@ $requiredKeys = @(
     "ConnectionStrings__DefaultConnection",
     "ConnectionStrings__Redis",
     "EMAIL__VERIFICATIONURL",
-    "RESEND_API_KEY"
+    "RESEND_API_KEY",
+    "GOOGLE__CLIENTID",
+    "GOOGLE__CLIENTSECRET"
 )
 
 $missingKeys = @()
@@ -597,7 +599,8 @@ $secretsList = @(
     @{ name = "jwt-public-key-base64"; value = $envVars["JWT__PUBLIC__KEY__BASE64"] },
     @{ name = "db-connection-string"; value = $envVars["ConnectionStrings__DefaultConnection"] },
     @{ name = "redis-connection-string"; value = $envVars["ConnectionStrings__Redis"] },
-    @{ name = "resend-api-key"; value = $envVars["RESEND_API_KEY"] }
+    @{ name = "resend-api-key"; value = $envVars["RESEND_API_KEY"] },
+    @{ name = "google-client-secret"; value = $envVars["GOOGLE__CLIENTSECRET"] }
 )
 
 $envList = @(
@@ -613,7 +616,9 @@ $envList = @(
     @{ name = "ConnectionStrings__DefaultConnection"; secretRef = "db-connection-string" },
     @{ name = "ConnectionStrings__Redis"; secretRef = "redis-connection-string" },
     @{ name = "EMAIL__VERIFICATIONURL"; value = $envVars["EMAIL__VERIFICATIONURL"] },
-    @{ name = "RESEND_API_KEY"; secretRef = "resend-api-key" }
+    @{ name = "RESEND_API_KEY"; secretRef = "resend-api-key" },
+    @{ name = "GOOGLE__CLIENTID"; value = $envVars["GOOGLE__CLIENTID"] },
+    @{ name = "GOOGLE__CLIENTSECRET"; secretRef = "google-client-secret" }
 )
 
 foreach ($optKey in @("EMAIL__RESETPASSWORDURL", "EMAIL__FROMEMAIL", "EMAIL__FROMNAME")) {

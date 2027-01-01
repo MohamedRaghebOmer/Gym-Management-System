@@ -30,6 +30,11 @@ public interface IAuthService
         CancellationToken cancellationToken = default
     );
 
+    Task<Result<GoogleAuthResultDto>> LoginWithGoogleAsync(
+        GoogleLoginRequestDto request,
+        CancellationToken cancellationToken = default
+    );
+
     Task<Result<AuthResultDto>> RefreshAsync(
         string refreshToken,
         CancellationToken cancellationToken = default

@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router";
 
 import AuthPage from "../features/auth/pages/AuthPage";
+import GoogleCallbackPage from "../features/auth/pages/GoogleCallbackPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
 import CompleteRegistrationPage from "../features/auth/pages/CompleteRegistrationPage";
 import VerifyEmailPage from "../features/auth/pages/VerifyEmailPage";
@@ -23,6 +24,10 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <AuthPage />,
+  },
+  {
+    path: "/auth/google/callback",
+    element: <GoogleCallbackPage />,
   },
   {
     path: "/register",

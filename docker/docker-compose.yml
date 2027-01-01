@@ -28,6 +28,10 @@ services:
       EMAIL__FROMEMAIL: ${EMAIL__FROMEMAIL:-noreply@mail.mohamedragheb.dev}
       EMAIL__FROMNAME: ${EMAIL__FROMNAME:-GYM Management}
 
+      # Google OAuth
+      GOOGLE__CLIENTID: ${GOOGLE__CLIENTID:?GOOGLE__CLIENTID is required}
+      GOOGLE__CLIENTSECRET: ${GOOGLE__CLIENTSECRET:?GOOGLE__CLIENTSECRET is required}
+
       # HTTP
       ASPNETCORE_HTTP_PORTS: 8080
       ASPNETCORE_HTTP_PORT: 8080

@@ -49,3 +49,16 @@ export interface VerifyEmailResponse {
   registrationToken: string | null;
   email: string | null;
 }
+
+export interface GoogleLoginRequest {
+  code: string;
+  rememberMe?: boolean;
+  redirectUri?: string;
+}
+
+export interface GoogleAuthResponse {
+  status: "authenticated" | "registration_required";
+  auth: AuthResponse | null;
+  registrationToken: string | null;
+  email: string | null;
+}

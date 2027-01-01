@@ -10,12 +10,14 @@ import {
   completeRegistration,
   initiateRegistration,
   login,
+  loginWithGoogle,
   logout,
 } from "../features/auth/api/auth.api";
 import { refreshSession } from "../features/auth/api/refresh-session";
 
 import type {
   AuthResponse,
+  GoogleLoginRequest,
   LoginRequest,
   RegisterRequest,
 } from "../features/auth/types/auth.types";
@@ -120,6 +122,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [applySession],
   );
 
+  const signInWithGoogle = useCallback(
+    async (request: GoogleLoginRequest) => {
+      const response = await loginWithGoogle(request);
+      if (response.status === "authenticated" && response.auth) {
+        applySession(response.auth);
+      }
+      return response;
+    },
+    [applySession],
+  );
+
   // ---------- Register ----------
 
   const startRegistration = useCallback(
@@ -159,6 +172,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: user !== null,
       isLoading,
       signIn,
+      signInWithGoogle,
       startRegistration,
       completeRegistration: completeRegistrationAccount,
       signOut,
@@ -168,6 +182,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       accessToken,
       isLoading,
       signIn,
+      signInWithGoogle,
       startRegistration,
       completeRegistrationAccount,
       signOut,

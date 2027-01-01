@@ -2,6 +2,8 @@ import { createContext } from "react";
 
 import type {
   AuthResponse,
+  GoogleAuthResponse,
+  GoogleLoginRequest,
   InitiateRegistrationResponse,
   LoginRequest,
   RegisterRequest,
@@ -16,6 +18,9 @@ export interface AuthContextValue {
   isLoading: boolean;
 
   signIn: (request: LoginRequest) => Promise<void>;
+  signInWithGoogle: (
+    request: GoogleLoginRequest,
+  ) => Promise<GoogleAuthResponse>;
   startRegistration: (email: string) => Promise<InitiateRegistrationResponse>;
   completeRegistration: (request: RegisterRequest) => Promise<void>;
 

@@ -298,7 +298,8 @@ public sealed class PasswordResetServiceTests
             tokenService.Object,
             refreshTokenRepository.Object,
             NullLogger<AuthService>.Instance,
-            unitOfWork.Object);
+            unitOfWork.Object,
+            Mock.Of<IGoogleOAuthClient>());
 
         return (
             service,
